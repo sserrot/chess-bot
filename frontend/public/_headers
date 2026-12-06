@@ -1,0 +1,7 @@
+/models/*
+  Cache-Control: public, max-age=31536000, immutable
+/models/manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/ort/*
+  Cache-Control: public, max-age=31536000, immutable

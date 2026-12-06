@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Personal Blitz Analytics</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #090e1a;
+    --panel: #111827;
+    --panel-alt: #0f172a;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --win: #34d399;
+    --loss: #f87171;
+    --draw: #9ca3af;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; line-height:1.45; }
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(9, 14, 26, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .container { max-width: 1260px; margin: 0 auto; }
+  .header-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+  .header-row h1 { margin:0; font-size:20px; }
+  .sub { color:var(--muted); font-size:12px; }
+  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filter-group { display:flex; align-items:center; gap:6px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:5px 9px; font-size:12px; }
+  .pill-btn {
+    background:#1f2937; color:var(--text); border:1px solid #374151;
+    border-radius:6px; padding:4px 9px; font-size:12px; cursor:pointer;
+  }
+  .pill-btn.active { background:#0284c7; border-color:#38bdf8; color:#fff; font-weight:600; }
+  input[type="date"], input[type="search"], select {
+    background:#0f172a; color:var(--text); border:1px solid #374151; border-radius:5px; padding:3px 6px; font-size:12px;
+  }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:14px 0 10px; }
+  .kpi { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:11px 14px; }
+  .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .kpi .val { font-size:21px; font-weight:700; margin-top:2px; }
+  .kpi .hint { font-size:11px; color:var(--muted); margin-top:2px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 16px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+  .tab-btn {
+    background:var(--panel); color:var(--muted); border:1px solid var(--border);
+    border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .tab-btn.active { background:#0ea5e9; color:#fff; border-color:#38bdf8; }
+  .tab-pane { display:none; }
+  .tab-pane.active { display:block; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:16px; margin-bottom:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:16px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .chart { width:100%; height:310px; }
+  .chart-tall { width:100%; height:360px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--border); text-align:left; }
+  th { color:var(--muted); font-weight:600; cursor:pointer; user-select:none; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .good { color:var(--win); }
+  .bad { color:var(--loss); }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .hof-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-bottom:16px; }
+  .hof-card { background:var(--panel-alt); border:1px solid #1e293b; border-radius:10px; padding:12px; }
+  .hof-card .title { font-size:11px; color:var(--muted); text-transform:uppercase; }
+  .hof-card .main { font-size:17px; font-weight:700; margin:4px 0; }
+  .hof-card .meta { font-size:12px; color:var(--muted); }
+  .pager { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="sticky-bar">
+  <div class="container">
+    <div class="header-row">
+      <div>
+        <h1 id="pageTitle">Personal Blitz Analytics</h1>
+        <div class="sub" id="subHeader">Loading...</div>
+      </div>
+      <div class="sub" id="filterTiming"></div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group" id="eraPills">
+        <span>Era:</span>
+        <button class="pill-btn active" data-era="all">All Time</button>
+        <button class="pill-btn" data-era="6m">6M</button>
+        <button class="pill-btn" data-era="1y">1Y</button>
+        <button class="pill-btn" data-era="2y">2Y</button>
+        <input type="date" id="dateFrom" title="From date"/>
+        <span>–</span>
+        <input type="date" id="dateTo" title="To date"/>
+      </div>
+
+      <div class="filter-group">
+        <span>Elo:</span>
+        <input type="range" id="eloMinRange" style="width:85px"/>
+        <span id="eloMinLbl"></span>
+        <span>–</span>
+        <input type="range" id="eloMaxRange" style="width:85px"/>
+        <span id="eloMaxLbl"></span>
+      </div>
+
+      <div class="filter-group" id="tcPills"><span>TC:</span></div>
+
+      <div class="filter-group" id="colorPills">
+        <span>Color:</span>
+        <button class="pill-btn active" data-color="all">All</button>
+        <button class="pill-btn" data-color="0">White</button>
+        <button class="pill-btn" data-color="1">Black</button>
+      </div>
+
+      <label class="filter-group" style="cursor:pointer">
+        <input type="checkbox" id="ratedOnly"/> Rated only
+      </label>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding:0 20px 48px;">
+  <div class="kpis" id="kpiRibbon"></div>
+
+  <div class="tabs" id="tabNav">
+    <button class="tab-btn active" data-tab="overview">1. Overview &amp; Terminations</button>
+    <button class="tab-btn" data-tab="clock">2. Clock &amp; Time Trouble</button>
+    <button class="tab-btn" data-tab="tilt">3. Tilt, Sessions &amp; Circadian</button>
+    <button class="tab-btn" data-tab="openings">4. Openings &amp; Style</button>
+    <button class="tab-btn" data-tab="extremes">5. Extremes &amp; Notable Games</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="tab-pane active" id="tab-overview">
+    <div class="card">
+      <h2>Elo Trajectory &amp; 100-Game Moving Average <span class="sub" id="eloSubtitle"></span></h2>
+      <div class="chart" id="chartElo"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>How You Lose Over Time (100% Stacked)</h2>
+        <div class="chart" id="chartLossTermTime"></div>
+      </div>
+      <div class="card">
+        <h2>How You Win Over Time (100% Stacked)</h2>
+        <div class="chart" id="chartWinTermTime"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Resignation Material Balance (No Engine) <span class="sub">Material diff at resignation</span></h2>
+        <div class="chart" id="chartResignMat"></div>
+      </div>
+      <div class="card">
+        <h2>Draws Breakdown &amp; Net Flagging Balance</h2>
+        <div class="chart" id="chartDraws"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="tab-pane" id="tab-clock">
+    <div class="grid2">
+      <div class="card">
+        <h2>Think Time by Phase Across Elo Eras <span class="sub">Median &amp; p90 (game medians)</span></h2>
+        <div class="chart" id="chartPhaseThink"></div>
+      </div>
+      <div class="card">
+        <h2>Win Rate by Clock Trouble State</h2>
+        <div class="chart" id="chartClockState"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Clock Advantage vs. Win Rate (Move 15 &amp; Move 25)</h2>
+        <div class="chart" id="chartClockAdv"></div>
+      </div>
+      <div class="card">
+        <h2>Premove Rate Over Time &amp; Long Tank (&gt;15s) Outcomes</h2>
+        <div class="chart" id="chartPremoveTank"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="tab-pane" id="tab-tilt">
+    <div class="grid2">
+      <div class="card">
+        <h2>Tilt Curve: Entering Win/Loss Streak vs. Win &amp; Flag-Loss Rate <span class="sub">Faded bars: n &lt; 15</span></h2>
+        <div class="chart" id="chartTilt"></div>
+      </div>
+      <div class="card">
+        <h2>Session Fatigue Decay (20-min gap = new session)</h2>
+        <div class="chart" id="chartSession"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>
+        <span>Day &times; Hour Heatmap (Local Time)</span>
+        <span>
+          <button class="pill-btn active" data-heat="count">Game Volume</button>
+          <button class="pill-btn" data-heat="win">Win Rate %</button>
+          <button class="pill-btn" data-heat="elo">Net Elo</button>
+        </span>
+      </h2>
+      <div class="chart-tall" id="chartHeatmap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="tab-pane" id="tab-openings">
+    <div class="grid2">
+      <div class="card">
+        <h2>White Opening Matrix (min 15 games; size=games, color=flag-loss%)</h2>
+        <div class="chart" id="chartOpenWhite"></div>
+      </div>
+      <div class="card">
+        <h2>Black Opening Matrix (min 15 games; size=games, color=flag-loss%)</h2>
+        <div class="chart" id="chartOpenBlack"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Repertoire Evolution (Top 6 Families Over Time)</h2>
+        <div class="chart" id="chartRepEvo"></div>
+      </div>
+      <div class="card">
+        <h2>Style Fingerprint: Castling, Early Queen Trade &amp; Checkmate Pieces</h2>
+        <div class="chart" id="chartStyle"></div>
+      </div>
+    </div>
+    <div class="card" id="maiaCard" style="display:none">
+      <h2>Maia-3 Style Predictability &amp; Cached Accuracies <span class="sub" id="maiaSub"></span></h2>
+      <div class="grid2" style="margin-bottom:0">
+        <div class="chart" id="chartMaiaPhase"></div>
+        <div class="chart" id="chartMaiaOpening"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>
+        <span>Searchable Opening Table</span>
+        <input type="search" id="openingSearch" placeholder="Filter opening family..."/>
+      </h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th data-osort="name">Opening Family</th>
+              <th data-osort="color">Color</th>
+              <th class="num" data-osort="games">Games</th>
+              <th class="num" data-osort="winPct">Win%</th>
+              <th class="num" data-osort="drawPct">Draw%</th>
+              <th class="num" data-osort="lossPct">Loss%</th>
+              <th class="num" data-osort="flagPct">Flag-Loss%</th>
+            </tr>
+          </thead>
+          <tbody id="openingTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div class="tab-pane" id="tab-extremes">
+    <div class="hof-grid" id="hofGrid"></div>
+    <div class="card">
+      <h2>
+        <span>Filtered Games Explorer</span>
+        <span style="display:flex;gap:8px;align-items:center">
+          <input type="search" id="gameSearch" placeholder="Search opponent or opening..."/>
+          <select id="gameSort">
+            <option value="newest">Newest First</option>
+            <option value="upset">Biggest Upsets</option>
+            <option value="longest">Longest Games</option>
+            <option value="fastest_mate">Fastest Mates</option>
+          </select>
+        </span>
+      </h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Color</th><th>Opponent</th><th class="num">Self/Opp Elo</th>
+              <th>Outcome</th><th>Termination</th><th class="num">Plies</th><th>Opening</th><th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="gamesTbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pagerInfo"></span>
+        <div style="display:flex;gap:6px">
+          <button class="pill-btn" id="prevPage">Prev</button>
+          <button class="pill-btn" id="nextPage">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="payload-data" type="application/json">{{ payload_json | safe }}</script>
+{% if echarts_js %}
+<script>{{ echarts_js | safe }}</script>
+{% else %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+{% endif %}
+
+<script>
+(() => {
+  const PAYLOAD = JSON.parse(document.getElementById("payload-data").textContent);
+  const L = PAYLOAD.lookups;
+  const I = Object.fromEntries(PAYLOAD.schema.map((k, idx) => [k, idx]));
+  const ALL = PAYLOAD.games;
+
+  document.getElementById("pageTitle").textContent = `${PAYLOAD.player} — Personal Blitz Analytics`;
+  document.getElementById("subHeader").textContent =
+    `${PAYLOAD.total_games.toLocaleString()} standard Chess.com blitz games · Generated ${PAYLOAD.generated_utc}`;
+
+  const elosAll = ALL.map(r => r[I.selfElo]).filter(e => e > 0);
+  const globalMinElo = Math.floor(Math.min(...elosAll) / 50) * 50;
+  const globalMaxElo = Math.ceil(Math.max(...elosAll) / 50) * 50;
+  const maxTs = ALL.length ? ALL[ALL.length - 1][I.ts] : 0;
+  const minDate = ALL.length ? ALL[0][I.date] : "2020-01-01";
+  const maxDate = ALL.length ? ALL[ALL.length - 1][I.date] : "2026-12-31";
+
+  const state = {
+    era: "all",
+    dateFrom: minDate,
+    dateTo: maxDate,
+    eloMin: globalMinElo,
+    eloMax: globalMaxElo,
+    tc: "all",
+    color: "all",
+    ratedOnly: false,
+    activeTab: "overview",
+    heatMode: "count",
+    openingSearch: "",
+    openingSort: { key: "games", asc: false },
+    gameSearch: "",
+    gameSort: "newest",
+    gamePage: 0,
+  };
+
+  // Setup controls
+  const eloMinEl = document.getElementById("eloMinRange");
+  const eloMaxEl = document.getElementById("eloMaxRange");
+  [eloMinEl, eloMaxEl].forEach(el => { el.min = globalMinElo; el.max = globalMaxElo; el.step = 50; });
+  eloMinEl.value = globalMinElo;
+  eloMaxEl.value = globalMaxElo;
+  document.getElementById("eloMinLbl").textContent = globalMinElo;
+  document.getElementById("eloMaxLbl").textContent = globalMaxElo;
+
+  const dateFromEl = document.getElementById("dateFrom");
+  const dateToEl = document.getElementById("dateTo");
+  dateFromEl.value = minDate; dateToEl.value = maxDate;
+
+  const tcWrap = document.getElementById("tcPills");
+  const topTcs = L.time_controls.slice(0, 5);
+  const allTcBtn = document.createElement("button");
+  allTcBtn.className = "pill-btn active"; allTcBtn.dataset.tc = "all"; allTcBtn.textContent = "All";
+  tcWrap.appendChild(allTcBtn);
+  topTcs.forEach((tc, idx) => {
+    const b = document.createElement("button");
+    b.className = "pill-btn"; b.dataset.tc = String(idx); b.textContent = tc;
+    tcWrap.appendChild(b);
+  });
+
+  // Chart registry & lazy rendering
+  const charts = {};
+  const dirtyTabs = new Set(["overview", "clock", "tilt", "openings", "extremes"]);
+  let filtered = ALL;
+
+  function getChart(id) {
+    if (!charts[id]) charts[id] = echarts.init(document.getElementById(id), null, { renderer: "canvas" });
+    return charts[id];
+  }
+
+  function pct(num, den) { return den > 0 ? +(100 * num / den).toFixed(1) : 0; }
+  function quantile(sorted, q) {
+    if (!sorted.length) return 0;
+    const pos = (sorted.length - 1) * q;
+    const lo = Math.floor(pos), hi = Math.ceil(pos);
+    return +(sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo)).toFixed(2);
+  }
+
+  function applyFilters() {
+    const t0 = performance.now();
+    const df = state.dateFrom, dt = state.dateTo;
+    const tcIdx = state.tc === "all" ? null : Number(state.tc);
+    const colIdx = state.color === "all" ? null : Number(state.color);
+
+    filtered = ALL.filter(r => {
+      if (r[I.date] < df || r[I.date] > dt) return false;
+      if (r[I.selfElo] < state.eloMin || r[I.selfElo] > state.eloMax) return false;
+      if (tcIdx !== null && r[I.tc] !== tcIdx) return false;
+      if (colIdx !== null && r[I.color] !== colIdx) return false;
+      if (state.ratedOnly && r[I.rated] !== 1) return false;
+      return true;
+    });
+
+    renderKPIs();
+    ["overview", "clock", "tilt", "openings", "extremes"].forEach(t => dirtyTabs.add(t));
+    renderActiveTab();
+    document.getElementById("filterTiming").textContent = `Filtered ${filtered.length.toLocaleString()} games in ${(performance.now() - t0).toFixed(0)} ms`;
+  }
+
+  function renderKPIs() {
+    const n = filtered.length;
+    let w = 0, d = 0, l = 0, flagWin = 0, flagLoss = 0, pmSum = 0, peak = 0;
+    const mids = [];
+    const timeoutIdx = L.terminations.indexOf("timeout");
+    for (const r of filtered) {
+      if (r[I.outcome] === 2) { w++; if (r[I.term] === timeoutIdx) flagWin++; }
+      else if (r[I.outcome] === 1) d++;
+      else { l++; if (r[I.term] === timeoutIdx) flagLoss++; }
+      pmSum += r[I.pmRatePct];
+      if (r[I.selfElo] > peak) peak = r[I.selfElo];
+      if (r[I.medMid] !== null) mids.push(r[I.medMid]);
+    }
+    mids.sort((a, b) => a - b);
+    const curElo = n ? filtered[n - 1][I.selfElo] : 0;
+    const accGames = filtered.filter(r => r[I.selfAcc] !== null);
+    const accAvg = accGames.length ? (accGames.reduce((s, r) => s + r[I.selfAcc], 0) / accGames.length).toFixed(1) : null;
+
+    document.getElementById("kpiRibbon").innerHTML = `
+      <div class="kpi"><div class="lbl">Filtered Games</div><div class="val">${n.toLocaleString()}</div><div class="hint">${pct(w,n)}% W · ${pct(d,n)}% D · ${pct(l,n)}% L</div></div>
+      <div class="kpi"><div class="lbl">Current / Peak Elo</div><div class="val">${curElo} / ${peak}</div><div class="hint">${n ? filtered[0][I.date] + " → " + filtered[n-1][I.date] : ""}</div></div>
+      <div class="kpi"><div class="lbl">Net Flag Balance</div><div class="val">${flagWin.toLocaleString()} : ${flagLoss.toLocaleString()}</div><div class="hint">Flagged Opp ${pct(flagWin,w)}% of wins · Flagged ${pct(flagLoss,l)}% of losses</div></div>
+      <div class="kpi"><div class="lbl">Middlegame Pace</div><div class="val">${quantile(mids, 0.5)}s / ${quantile(mids, 0.9)}s</div><div class="hint">Median / p90 · Premove ${(pmSum / Math.max(1, n)).toFixed(1)}%</div></div>
+      ${accAvg ? `<div class="kpi"><div class="lbl">Avg Cached Accuracy</div><div class="val">${accAvg}%</div><div class="hint">Across ${accGames.length.toLocaleString()} reviewed games</div></div>` : ""}
+    `;
+  }
+
+  function renderOverview() {
+    const n = filtered.length;
+    // Downsample raw Elo points cleanly if > 1500 points while keeping 100-game MA
+    const step = Math.max(1, Math.floor(n / 1200));
+    const dates = [], elos = [], ma = [];
+    let winSum = 0;
+    for (let i = 0; i < n; i++) {
+      winSum += filtered[i][I.selfElo];
+      if (i >= 100) winSum -= filtered[i - 100][I.selfElo];
+      if (i % step === 0 || i === n - 1) {
+        dates.push(filtered[i][I.date]);
+        elos.push(filtered[i][I.selfElo]);
+        ma.push(+(winSum / Math.min(100, i + 1)).toFixed(0));
+      }
+    }
+    document.getElementById("eloSubtitle").textContent = n ? `${n.toLocaleString()} games` : "No matching games";
+    getChart("chartElo").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      legend: { data: ["Elo", "100-Game MA"], textStyle: { color: "#9ca3af" } },
+      grid: { left: 48, right: 16, top: 34, bottom: 28 },
+      xAxis: { type: "category", data: dates, axisLabel: { color: "#9ca3af" } },
+      yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#1f2937" } }, axisLabel: { color: "#9ca3af" } },
+      series: [
+        { name: "Elo", type: "line", data: elos, showSymbol: false, lineStyle: { width: 1, color: "rgba(56,189,248,0.35)" } },
+        { name: "100-Game MA", type: "line", data: ma, showSymbol: false, lineStyle: { width: 2.5, color: "#38bdf8" }, markPoint: { data: [{ type: "max", name: "Peak" }] } }
+      ]
+    }, true);
+
+    // Rolling 250-game (or adaptive) termination stacked area charts
+    function renderTermOverTime(chartId, targetOutcome) {
+      const sub = filtered.filter(r => r[I.outcome] === targetOutcome);
+      const bucketSize = Math.max(25, Math.min(250, Math.floor(sub.length / 12) || 25));
+      const xLabels = [], mate = [], res = [], flag = [], ab = [];
+      const idxMate = L.terminations.indexOf("checkmate");
+      const idxRes = L.terminations.indexOf("resignation");
+      const idxTime = L.terminations.indexOf("timeout");
+      const idxAb = L.terminations.indexOf("abandoned");
+
+      for (let i = 0; i < sub.length; i += bucketSize) {
+        const chunk = sub.slice(i, i + bucketSize);
+        if (chunk.length < 10 && xLabels.length > 0) break;
+        xLabels.push(`${chunk[0][I.date].slice(0, 7)} (n=${chunk.length})`);
+        const cLen = chunk.length;
+        mate.push(pct(chunk.filter(r => r[I.term] === idxMate).length, cLen));
+        res.push(pct(chunk.filter(r => r[I.term] === idxRes).length, cLen));
+        flag.push(pct(chunk.filter(r => r[I.term] === idxTime).length, cLen));
+        ab.push(pct(chunk.filter(r => r[I.term] === idxAb).length, cLen));
+      }
+      getChart(chartId).setOption({
+        backgroundColor: "transparent",
+        tooltip: { trigger: "axis" },
+        legend: { textStyle: { color: "#9ca3af" } },
+        grid: { left: 42, right: 14, top: 34, bottom: 28 },
+        xAxis: { type: "category", data: xLabels, axisLabel: { color: "#9ca3af" } },
+        yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+        series: [
+          { name: "Resignation", type: "line", stack: "s", areaStyle: {}, showSymbol: false, data: res, color: "#38bdf8" },
+          { name: "Checkmate", type: "line", stack: "s", areaStyle: {}, showSymbol: false, data: mate, color: "#a855f7" },
+          { name: "Timeout", type: "line", stack: "s", areaStyle: {}, showSymbol: false, data: flag, color: "#f59e0b" },
+          { name: "Abandoned", type: "line", stack: "s", areaStyle: {}, showSymbol: false, data: ab, color: "#64748b" },
+        ]
+      }, true);
+    }
+    renderTermOverTime("chartLossTermTime", 0);
+    renderTermOverTime("chartWinTermTime", 2);
+
+    // Resignation Material Balance histogram
+    const idxRes = L.terminations.indexOf("resignation");
+    const bins = ["<=-9", "-8..-5", "-4..-2", "-1..+1", "+2..+4", ">=+5"];
+    const myResBins = [0,0,0,0,0,0], oppResBins = [0,0,0,0,0,0];
+    function matBin(m) {
+      if (m <= -9) return 0; if (m <= -5) return 1; if (m <= -2) return 2;
+      if (m <= 1) return 3; if (m <= 4) return 4; return 5;
+    }
+    for (const r of filtered) {
+      if (r[I.term] !== idxRes) continue;
+      if (r[I.outcome] === 0) myResBins[matBin(r[I.matDiff])]++;
+      else if (r[I.outcome] === 2) oppResBins[matBin(-r[I.matDiff])]++; // from loser's perspective
+    }
+    const myResTot = myResBins.reduce((a,b)=>a+b,0), oppResTot = oppResBins.reduce((a,b)=>a+b,0);
+    getChart("chartResignMat").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      legend: { textStyle: { color: "#9ca3af" } },
+      grid: { left: 42, right: 14, top: 34, bottom: 28 },
+      xAxis: { type: "category", data: bins, axisLabel: { color: "#9ca3af" } },
+      yAxis: { type: "value", axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [
+        { name: `You Resign (n=${myResTot})`, type: "bar", data: myResBins.map(v => pct(v, myResTot)), color: "#f87171" },
+        { name: `Opp Resigns (n=${oppResTot})`, type: "bar", data: oppResBins.map(v => pct(v, oppResTot)), color: "#34d399" },
+      ]
+    }, true);
+
+    // Draws Breakdown
+    const drawTerms = ["timeout_vs_insufficient", "repetition", "insufficient", "stalemate", "agreed", "50move", "abandoned"];
+    const drawCounts = drawTerms.map(t => {
+      const idx = L.terminations.indexOf(t);
+      return filtered.filter(r => r[I.outcome] === 1 && r[I.term] === idx).length;
+    });
+    getChart("chartDraws").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      grid: { left: 155, right: 20, top: 16, bottom: 26 },
+      xAxis: { type: "value", axisLabel: { color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      yAxis: { type: "category", data: drawTerms, axisLabel: { color: "#e5e7eb" } },
+      series: [{ type: "bar", data: drawCounts, color: "#94a3b8", label: { show: true, position: "right", color: "#e5e7eb" } }]
+    }, true);
+  }
+
+  function renderClock() {
+    // Phase think times by Elo era (buckets of 300 Elo)
+    const eras = [[0, 1000, "<1000"], [1000, 1300, "1000-1300"], [1300, 1600, "1300-1600"], [1600, 3000, "1600+"]];
+    const openMed = [], midMed = [], endMed = [], labels = [];
+    for (const [lo, hi, lbl] of eras) {
+      const sub = filtered.filter(r => r[I.selfElo] >= lo && r[I.selfElo] < hi);
+      if (sub.length < 15) continue;
+      labels.push(`${lbl} (n=${sub.length})`);
+      const om = sub.map(r=>r[I.medOpen]).filter(x=>x!==null).sort((a,b)=>a-b);
+      const mm = sub.map(r=>r[I.medMid]).filter(x=>x!==null).sort((a,b)=>a-b);
+      const em = sub.map(r=>r[I.medEnd]).filter(x=>x!==null).sort((a,b)=>a-b);
+      openMed.push(quantile(om, 0.5)); midMed.push(quantile(mm, 0.5)); endMed.push(quantile(em, 0.5));
+    }
+    getChart("chartPhaseThink").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      legend: { textStyle: { color: "#9ca3af" } },
+      grid: { left: 42, right: 14, top: 34, bottom: 28 },
+      xAxis: { type: "category", data: labels, axisLabel: { color: "#9ca3af" } },
+      yAxis: { type: "value", name: "sec", axisLabel: { color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [
+        { name: "Opening", type: "bar", data: openMed, color: "#38bdf8" },
+        { name: "Middlegame", type: "bar", data: midMed, color: "#a855f7" },
+        { name: "Endgame", type: "bar", data: endMed, color: "#34d399" },
+      ]
+    }, true);
+
+    // Clock state win rates
+    const states = [
+      ["Both >30s", r => !r[I.under30] && !r[I.oppoUnder30]],
+      ["Only I <30s", r => r[I.under30] && !r[I.oppoUnder30]],
+      ["Only Opp <30s", r => !r[I.under30] && r[I.oppoUnder30]],
+      ["Both <30s", r => r[I.under30] && r[I.oppoUnder30]],
+      ["Entered <10s", r => r[I.under10] === 1],
+    ];
+    const stLbls = [], stWin = [], stLoss = [];
+    for (const [name, fn] of states) {
+      const sub = filtered.filter(fn);
+      stLbls.push(`${name}\n(n=${sub.length})`);
+      stWin.push(pct(sub.filter(r => r[I.outcome] === 2).length, sub.length));
+      stLoss.push(pct(sub.filter(r => r[I.outcome] === 0).length, sub.length));
+    }
+    getChart("chartClockState").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      legend: { textStyle: { color: "#9ca3af" } },
+      grid: { left: 42, right: 14, top: 34, bottom: 42 },
+      xAxis: { type: "category", data: stLbls, axisLabel: { color: "#9ca3af", interval: 0 } },
+      yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [
+        { name: "Win %", type: "bar", data: stWin, color: "#34d399" },
+        { name: "Loss %", type: "bar", data: stLoss, color: "#f87171" },
+      ]
+    }, true);
+
+    // Clock advantage at Move 15 & Move 25
+    const advBins = [["<=-30s", -9999, -30], ["-30..-15s", -30, -15], ["-15..+15s", -15, 15], ["+15..+30s", 15, 30], [">=+30s", 30, 9999]];
+    const m15 = [], m25 = [];
+    for (const [, lo, hi] of advBins) {
+      const s15 = filtered.filter(r => r[I.clkDiff30] !== null && r[I.clkDiff30] >= lo && r[I.clkDiff30] < hi);
+      const s25 = filtered.filter(r => r[I.clkDiff50] !== null && r[I.clkDiff50] >= lo && r[I.clkDiff50] < hi);
+      m15.push({ value: pct(s15.filter(r=>r[I.outcome]===2).length, s15.length), n: s15.length });
+      m25.push({ value: pct(s25.filter(r=>r[I.outcome]===2).length, s25.length), n: s25.length });
+    }
+    getChart("chartClockAdv").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis", formatter: ps => ps.map(p => `${p.seriesName}: <b>${p.value}%</b> (n=${p.data.n})`).join("<br/>") },
+      legend: { textStyle: { color: "#9ca3af" } },
+      grid: { left: 42, right: 14, top: 34, bottom: 28 },
+      xAxis: { type: "category", data: advBins.map(b => b[0]), axisLabel: { color: "#9ca3af" } },
+      yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [
+        { name: "Move 15 Clock Diff", type: "bar", data: m15, color: "#38bdf8" },
+        { name: "Move 25 Clock Diff", type: "bar", data: m25, color: "#a855f7" },
+      ]
+    }, true);
+
+    // Long tank (>15s) vs no-tank win/flag outcomes
+    const idxTime = L.terminations.indexOf("timeout");
+    const tanked = filtered.filter(r => (r[I.maxThink] || 0) >= 15);
+    const notTanked = filtered.filter(r => (r[I.maxThink] || 0) < 15);
+    getChart("chartPremoveTank").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      legend: { textStyle: { color: "#9ca3af" } },
+      grid: { left: 42, right: 14, top: 34, bottom: 32 },
+      xAxis: { type: "category", data: [`Has >15s Tank (n=${tanked.length})`, `No >15s Tank (n=${notTanked.length})`], axisLabel: { color: "#9ca3af" } },
+      yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [
+        { name: "Win %", type: "bar", data: [pct(tanked.filter(r=>r[I.outcome]===2).length, tanked.length), pct(notTanked.filter(r=>r[I.outcome]===2).length, notTanked.length)], color: "#34d399" },
+        { name: "Flag-Loss %", type: "bar", data: [pct(tanked.filter(r=>r[I.outcome]===0 && r[I.term]===idxTime).length, tanked.length), pct(notTanked.filter(r=>r[I.outcome]===0 && r[I.term]===idxTime).length, notTanked.length)], color: "#f59e0b" },
+      ]
+    }, true);
+  }
+
+  function renderTilt() {
+    const idxTime = L.terminations.indexOf("timeout");
+    const buckets = [
+      ["-5+", r => r[I.prevStreak] <= -5],
+      ["-4", r => r[I.prevStreak] === -4],
+      ["-3", r => r[I.prevStreak] === -3],
+      ["-2", r => r[I.prevStreak] === -2],
+      ["-1", r => r[I.prevStreak] === -1],
+      ["0", r => r[I.prevStreak] === 0],
+      ["+1", r => r[I.prevStreak] === 1],
+      ["+2", r => r[I.prevStreak] === 2],
+      ["+3+", r => r[I.prevStreak] >= 3],
+    ];
+    const tWin = [], tFlag = [], tLbls = [];
+    for (const [lbl, fn] of buckets) {
+      const sub = filtered.filter(fn);
+      tLbls.push(`${lbl}\n(n=${sub.length})`);
+      const low = sub.length < 15;
+      tWin.push({ value: pct(sub.filter(r=>r[I.outcome]===2).length, sub.length), itemStyle: { opacity: low ? 0.35 : 1 }, n: sub.length });
+      tFlag.push({ value: pct(sub.filter(r=>r[I.outcome]===0 && r[I.term]===idxTime).length, sub.length), itemStyle: { opacity: low ? 0.35 : 1 }, n: sub.length });
+    }
+    getChart("chartTilt").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis", formatter: ps => ps.map(p => `${p.seriesName}: <b>${p.value}%</b> (n=${p.data.n})`).join("<br/>") },
+      legend: { textStyle: { color: "#9ca3af" } },
+      grid: { left: 42, right: 14, top: 34, bottom: 42 },
+      xAxis: { type: "category", data: tLbls, axisLabel: { color: "#9ca3af", interval: 0 } },
+      yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [
+        { name: "Win %", type: "bar", data: tWin, color: "#38bdf8" },
+        { name: "Flag-Loss %", type: "line", data: tFlag, color: "#f59e0b" },
+      ]
+    }, true);
+
+    // Session fatigue
+    const sessBins = [["1-3", 1, 3], ["4-6", 4, 6], ["7-10", 7, 10], ["11-15", 11, 15], ["16+", 16, 9999]];
+    const sLbls = [], sWin = [], sFlag = [];
+    for (const [lbl, lo, hi] of sessBins) {
+      const sub = filtered.filter(r => r[I.gameInSess] >= lo && r[I.gameInSess] <= hi);
+      sLbls.push(`${lbl}\n(n=${sub.length})`);
+      const low = sub.length < 15;
+      sWin.push({ value: pct(sub.filter(r=>r[I.outcome]===2).length, sub.length), itemStyle: { opacity: low ? 0.35 : 1 }, n: sub.length });
+      sFlag.push({ value: pct(sub.filter(r=>r[I.outcome]===0 && r[I.term]===idxTime).length, sub.length), itemStyle: { opacity: low ? 0.35 : 1 }, n: sub.length });
+    }
+    getChart("chartSession").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      legend: { textStyle: { color: "#9ca3af" } },
+      grid: { left: 42, right: 14, top: 34, bottom: 42 },
+      xAxis: { type: "category", data: sLbls, axisLabel: { color: "#9ca3af", interval: 0 } },
+      yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [
+        { name: "Win %", type: "bar", data: sWin, color: "#34d399" },
+        { name: "Flag-Loss %", type: "line", data: sFlag, color: "#f87171" },
+      ]
+    }, true);
+
+    // Day x Hour heatmap
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const hours = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0"));
+    const gridStats = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => ({ n: 0, w: 0, l: 0, eloNet: 0 })));
+    for (let i = 0; i < filtered.length; i++) {
+      const r = filtered[i];
+      const cell = gridStats[r[I.dow]][r[I.hr]];
+      cell.n++;
+      if (r[I.outcome] === 2) { cell.w++; cell.eloNet += 8; }
+      else if (r[I.outcome] === 0) { cell.l++; cell.eloNet -= 8; }
+    }
+    const heatData = [];
+    let minVal = 0, maxVal = 10;
+    for (let d = 0; d < 7; d++) {
+      for (let h = 0; h < 24; h++) {
+        const c = gridStats[d][h];
+        let val = c.n;
+        if (state.heatMode === "win") val = c.n >= 15 ? pct(c.w, c.n) : null;
+        else if (state.heatMode === "elo") val = c.n >= 15 ? c.eloNet : null;
+        heatData.push([h, d, val, c.n, pct(c.w, c.n), c.eloNet]);
+        if (val !== null) { if (val > maxVal) maxVal = val; if (val < minVal) minVal = val; }
+      }
+    }
+    if (state.heatMode === "win") { minVal = 30; maxVal = 70; }
+    getChart("chartHeatmap").setOption({
+      backgroundColor: "transparent",
+      tooltip: {
+        position: "top",
+        formatter: p => {
+          const [, , , n, wp, en] = p.data;
+          return `${days[p.data[1]]} ${hours[p.data[0]]}:00<br/>Games: <b>${n}</b>${n < 15 ? " (low sample)" : ""}<br/>Win%: <b>${wp}%</b> · Est Net Elo: <b>${en >= 0 ? "+"+en : en}</b>`;
+        }
+      },
+      grid: { left: 48, right: 24, top: 16, bottom: 52 },
+      xAxis: { type: "category", data: hours, axisLabel: { color: "#9ca3af" } },
+      yAxis: { type: "category", data: days, axisLabel: { color: "#9ca3af" } },
+      visualMap: {
+        min: minVal, max: maxVal, calculable: true, orient: "horizontal", left: "center", bottom: 0,
+        textStyle: { color: "#9ca3af" },
+        inRange: state.heatMode === "count" ? { color: ["#0f172a", "#0284c7", "#38bdf8"] } : { color: ["#ef4444", "#374151", "#10b981"] }
+      },
+      series: [{ type: "heatmap", data: heatData }]
+    }, true);
+  }
+
+  let openingTableRows = [];
+  function renderOpenings() {
+    const idxTime = L.terminations.indexOf("timeout");
+    const byKey = new Map();
+    for (const r of filtered) {
+      const key = `${r[I.color]}|${r[I.fam]}`;
+      let cur = byKey.get(key);
+      if (!cur) { cur = { color: r[I.color] === 0 ? "White" : "Black", famIdx: r[I.fam], name: L.opening_families[r[I.fam]], games: 0, w: 0, d: 0, l: 0, fl: 0 }; byKey.set(key, cur); }
+      cur.games++;
+      if (r[I.outcome] === 2) cur.w++;
+      else if (r[I.outcome] === 1) cur.d++;
+      else { cur.l++; if (r[I.term] === idxTime) cur.fl++; }
+    }
+    openingTableRows = [...byKey.values()].map(x => ({
+      ...x,
+      winPct: pct(x.w, x.games),
+      drawPct: pct(x.d, x.games),
+      lossPct: pct(x.l, x.games),
+      flagPct: pct(x.fl, x.games),
+    }));
+
+    function drawBubble(chartId, colorLabel) {
+      const pts = openingTableRows.filter(x => x.color === colorLabel && x.games >= 15)
+        .map(x => [x.games, x.winPct, x.flagPct, x.name]);
+      getChart(chartId).setOption({
+        backgroundColor: "transparent",
+        tooltip: { formatter: p => `<b>${p.data[3]}</b><br/>Games: ${p.data[0]}<br/>Win%: ${p.data[1]}%<br/>Flag-Loss%: ${p.data[2]}%` },
+        grid: { left: 46, right: 20, top: 20, bottom: 32 },
+        xAxis: { type: "value", name: "Games", axisLabel: { color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+        yAxis: { type: "value", name: "Win%", min: 20, max: 80, axisLabel: { color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+        visualMap: { show: false, dimension: 2, min: 0, max: 25, inRange: { color: ["#34d399", "#fbbf24", "#f87171"] } },
+        series: [{ type: "scatter", data: pts, symbolSize: d => Math.max(10, Math.min(44, Math.sqrt(d[0]) * 1.4)) }]
+      }, true);
+    }
+    drawBubble("chartOpenWhite", "White");
+    drawBubble("chartOpenBlack", "Black");
+
+    // Repertoire evolution (top 6 families overall in filtered set)
+    const famTotals = new Map();
+    for (const r of filtered) famTotals.set(r[I.fam], (famTotals.get(r[I.fam]) || 0) + 1);
+    const top6 = [...famTotals.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 6).map(x=>x[0]);
+    const chunks = Math.max(1, Math.min(12, Math.floor(filtered.length / 200) || 1));
+    const cSize = Math.ceil(filtered.length / chunks);
+    const evoX = [], evoSeries = top6.map(fi => ({ name: L.opening_families[fi], type: "line", stack: "rep", areaStyle: {}, showSymbol: false, data: [] }));
+    for (let i = 0; i < filtered.length; i += cSize) {
+      const sub = filtered.slice(i, i + cSize);
+      evoX.push(sub[0][I.date].slice(0, 7));
+      top6.forEach((fi, idx) => evoSeries[idx].data.push(pct(sub.filter(r => r[I.fam] === fi).length, sub.length)));
+    }
+    getChart("chartRepEvo").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      legend: { textStyle: { color: "#9ca3af", fontSize: 10 }, type: "scroll" },
+      grid: { left: 42, right: 14, top: 36, bottom: 28 },
+      xAxis: { type: "category", data: evoX, axisLabel: { color: "#9ca3af" } },
+      yAxis: { type: "value", axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: evoSeries,
+    }, true);
+
+    // Style fingerprint: castling + early queen trade
+    const cats = [
+      ["Castle O-O", r => r[I.castle] === 1],
+      ["Castle O-O-O", r => r[I.castle] === 2],
+      ["No Castle", r => r[I.castle] === 0],
+      ["Early Q-Trade (<=15)", r => r[I.qTradePly] !== null && r[I.qTradePly] <= 30],
+      ["Queens Stay On", r => r[I.qTradePly] === null || r[I.qTradePly] > 30],
+    ];
+    const sLbls = [], sVals = [];
+    for (const [lbl, fn] of cats) {
+      const sub = filtered.filter(fn);
+      sLbls.push(`${lbl}\n(n=${sub.length})`);
+      sVals.push(pct(sub.filter(r => r[I.outcome] === 2).length, sub.length));
+    }
+    getChart("chartStyle").setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      grid: { left: 42, right: 14, top: 20, bottom: 42 },
+      xAxis: { type: "category", data: sLbls, axisLabel: { color: "#9ca3af", interval: 0 } },
+      yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+      series: [{ name: "Win %", type: "bar", data: sVals, color: "#38bdf8", label: { show: true, position: "top", formatter: "{c}%", color: "#e5e7eb" } }]
+    }, true);
+
+    // Optional Maia-3 enrichment
+    if (PAYLOAD.maia3_enrichment) {
+      const me = PAYLOAD.maia3_enrichment;
+      document.getElementById("maiaCard").style.display = "block";
+      document.getElementById("maiaSub").textContent = `${me.games_analyzed} recent games (${me.moves_analyzed.toLocaleString()} moves)`;
+      getChart("chartMaiaPhase").setOption({
+        backgroundColor: "transparent",
+        title: { text: "Predictability by Phase", textStyle: { color: "#e5e7eb", fontSize: 13 } },
+        tooltip: { trigger: "axis" },
+        legend: { right: 0, textStyle: { color: "#9ca3af" } },
+        grid: { left: 42, right: 14, top: 38, bottom: 26 },
+        xAxis: { type: "category", data: me.by_phase.map(x => `${x.phase}\n(n=${x.moves})`), axisLabel: { color: "#9ca3af" } },
+        yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+        series: [
+          { name: "Base Maia3-5M", type: "bar", data: me.by_phase.map(x => x.base_top1_pct), color: "#64748b" },
+          { name: "Personal Maia3-5M", type: "bar", data: me.by_phase.map(x => x.personal_top1_pct), color: "#38bdf8" },
+        ]
+      }, true);
+      getChart("chartMaiaOpening").setOption({
+        backgroundColor: "transparent",
+        title: { text: "Top Openings: Base vs Personal Match %", textStyle: { color: "#e5e7eb", fontSize: 13 } },
+        tooltip: { trigger: "axis" },
+        grid: { left: 130, right: 16, top: 38, bottom: 24 },
+        xAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%", color: "#9ca3af" }, splitLine: { lineStyle: { color: "#1f2937" } } },
+        yAxis: { type: "category", data: me.by_opening.map(x => x.family), axisLabel: { color: "#e5e7eb", fontSize: 11 } },
+        series: [
+          { name: "Base", type: "bar", data: me.by_opening.map(x => x.base_top1_pct), color: "#64748b" },
+          { name: "Personal", type: "bar", data: me.by_opening.map(x => x.personal_top1_pct), color: "#34d399" },
+        ]
+      }, true);
+    }
+
+    renderOpeningTable();
+  }
+
+  function renderOpeningTable() {
+    const q = state.openingSearch.trim().toLowerCase();
+    const { key, asc } = state.openingSort;
+    const rows = openingTableRows
+      .filter(x => !q || x.name.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const av = a[key], bv = b[key];
+        if (typeof av === "string") return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+        return asc ? av - bv : bv - av;
+      })
+      .slice(0, 60);
+    document.getElementById("openingTbody").innerHTML = rows.map(r => `
+      <tr style="opacity:${r.games < 15 ? 0.55 : 1}">
+        <td>${r.name}</td><td>${r.color}</td><td class="num">${r.games.toLocaleString()}</td>
+        <td class="num good">${r.winPct}%</td><td class="num">${r.drawPct}%</td>
+        <td class="num bad">${r.lossPct}%</td><td class="num">${r.flagPct}%</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderExtremes() {
+    const idxMate = L.terminations.indexOf("checkmate");
+    const idxTime = L.terminations.indexOf("timeout");
+    const wins = filtered.filter(r => r[I.outcome] === 2);
+    const losses = filtered.filter(r => r[I.outcome] === 0);
+
+    const bestUpset = wins.reduce((b, r) => (!b || r[I.oppoElo] - r[I.selfElo] > b[I.oppoElo] - b[I.selfElo] ? r : b), null);
+    const fastestWinMate = wins.filter(r => r[I.term] === idxMate).reduce((b, r) => (!b || r[I.plies] < b[I.plies] ? r : b), null);
+    const fastestLossMate = losses.filter(r => r[I.term] === idxMate).reduce((b, r) => (!b || r[I.plies] < b[I.plies] ? r : b), null);
+    const longestGame = filtered.reduce((b, r) => (!b || r[I.plies] > b[I.plies] ? r : b), null);
+    const biggestSwindle = wins.reduce((b, r) => (!b || r[I.matDiff] < b[I.matDiff] ? r : b), null);
+
+    let maxW = 0, maxL = 0, cw = 0, cl = 0;
+    const flagsByDay = new Map();
+    for (const r of filtered) {
+      if (r[I.outcome] === 2) { cw++; cl = 0; if (cw > maxW) maxW = cw; }
+      else if (r[I.outcome] === 0) {
+        cl++; cw = 0; if (cl > maxL) maxL = cl;
+        if (r[I.term] === idxTime) flagsByDay.set(r[I.date], (flagsByDay.get(r[I.date]) || 0) + 1);
+      } else { cw = 0; cl = 0; }
+    }
+    const worstFlagDay = [...flagsByDay.entries()].sort((a,b)=>b[1]-a[1])[0];
+
+    function linkFor(r, text) {
+      return r && r[I.liveId] ? `<a href="https://www.chess.com/game/live/${r[I.liveId]}" target="_blank" rel="noreferrer">${text}</a>` : text;
+    }
+    function hofCard(title, main, meta) {
+      return `<div class="hof-card"><div class="title">${title}</div><div class="main">${main}</div><div class="meta">${meta}</div></div>`;
+    }
+
+    document.getElementById("hofGrid").innerHTML = [
+      bestUpset ? hofCard("Biggest Rating Upset", linkFor(bestUpset, `+${bestUpset[I.oppoElo] - bestUpset[I.selfElo]} Elo vs ${bestUpset[I.opp]}`), `${bestUpset[I.selfElo]} vs ${bestUpset[I.oppoElo]} · ${bestUpset[I.date]}`) : "",
+      fastestWinMate ? hofCard("Fastest Checkmate Won", linkFor(fastestWinMate, `${Math.ceil(fastestWinMate[I.plies]/2)} moves`), `vs ${fastestWinMate[I.opp]} · ${fastestWinMate[I.date]}`) : "",
+      fastestLossMate ? hofCard("Fastest Checkmate Lost", linkFor(fastestLossMate, `${Math.ceil(fastestLossMate[I.plies]/2)} moves`), `vs ${fastestLossMate[I.opp]} · ${fastestLossMate[I.date]}`) : "",
+      longestGame ? hofCard("Longest Marathon", linkFor(longestGame, `${Math.ceil(longestGame[I.plies]/2)} moves (${longestGame[I.plies]} plies)`), `vs ${longestGame[I.opp]} · ${longestGame[I.date]}`) : "",
+      biggestSwindle ? hofCard("Biggest Deficit Swindle", linkFor(biggestSwindle, `${biggestSwindle[I.matDiff]} material win`), `vs ${biggestSwindle[I.opp]} (${L.terminations[biggestSwindle[I.term]]})`) : "",
+      hofCard("Streaks & Worst Flag Day", `${maxW}W / ${maxL}L`, worstFlagDay ? `Most flag losses in 1 day: ${worstFlagDay[1]} on ${worstFlagDay[0]}` : "No flag losses"),
+    ].join("");
+
+    renderGamesTable();
+  }
+
+  function renderGamesTable() {
+    const q = state.gameSearch.trim().toLowerCase();
+    const idxMate = L.terminations.indexOf("checkmate");
+    let rows = filtered.filter(r => !q || r[I.opp].toLowerCase().includes(q) || L.opening_families[r[I.fam]].toLowerCase().includes(q));
+    if (state.gameSort === "newest") rows = [...rows].reverse();
+    else if (state.gameSort === "upset") rows = [...rows].sort((a,b) => (b[I.outcome]===2 ? b[I.oppoElo]-b[I.selfElo] : -9999) - (a[I.outcome]===2 ? a[I.oppoElo]-a[I.selfElo] : -9999));
+    else if (state.gameSort === "longest") rows = [...rows].sort((a,b) => b[I.plies] - a[I.plies]);
+    else if (state.gameSort === "fastest_mate") rows = rows.filter(r => r[I.term] === idxMate).sort((a,b) => a[I.plies] - b[I.plies]);
+
+    const perPage = 25;
+    const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
+    state.gamePage = Math.min(state.gamePage, totalPages - 1);
+    const slice = rows.slice(state.gamePage * perPage, (state.gamePage + 1) * perPage);
+    const outLbl = ["Loss", "Draw", "Win"], outCls = ["bad", "", "good"];
+
+    document.getElementById("gamesTbody").innerHTML = slice.map(r => `
+      <tr>
+        <td>${r[I.date]}</td><td>${r[I.color] === 0 ? "White" : "Black"}</td><td>${r[I.opp]}</td>
+        <td class="num">${r[I.selfElo]} / ${r[I.oppoElo]}</td>
+        <td class="${outCls[r[I.outcome]]}">${outLbl[r[I.outcome]]}</td>
+        <td>${L.terminations[r[I.term]]}</td>
+        <td class="num">${r[I.plies]}</td>
+        <td>${L.opening_families[r[I.fam]]}</td>
+        <td>${r[I.liveId] ? `<a href="https://www.chess.com/game/live/${r[I.liveId]}" target="_blank" rel="noreferrer">View</a>` : ""}</td>
+      </tr>
+    `).join("");
+    document.getElementById("pagerInfo").textContent = `Page ${state.gamePage + 1} / ${totalPages} (${rows.length.toLocaleString()} games)`;
+  }
+
+  function renderActiveTab() {
+    if (!dirtyTabs.has(state.activeTab)) {
+      Object.values(charts).forEach(c => c.resize());
+      return;
+    }
+    dirtyTabs.delete(state.activeTab);
+    if (state.activeTab === "overview") renderOverview();
+    else if (state.activeTab === "clock") renderClock();
+    else if (state.activeTab === "tilt") renderTilt();
+    else if (state.activeTab === "openings") renderOpenings();
+    else if (state.activeTab === "extremes") renderExtremes();
+    setTimeout(() => Object.values(charts).forEach(c => c.resize()), 0);
+  }
+
+  // Event bindings
+  document.getElementById("eraPills").addEventListener("click", e => {
+    const btn = e.target.closest("[data-era]");
+    if (!btn) return;
+    document.querySelectorAll("[data-era]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.era = btn.dataset.era;
+    const daysMap = { "6m": 182, "1y": 365, "2y": 730 };
+    if (state.era === "all") { state.dateFrom = minDate; }
+    else {
+      const cut = new Date((maxTs - daysMap[state.era] * 86400) * 1000);
+      state.dateFrom = cut.toISOString().slice(0, 10);
+    }
+    state.dateTo = maxDate;
+    dateFromEl.value = state.dateFrom; dateToEl.value = state.dateTo;
+    applyFilters();
+  });
+  dateFromEl.addEventListener("change", () => { state.dateFrom = dateFromEl.value || minDate; applyFilters(); });
+  dateToEl.addEventListener("change", () => { state.dateTo = dateToEl.value || maxDate; applyFilters(); });
+
+  eloMinEl.addEventListener("input", () => {
+    state.eloMin = Math.min(Number(eloMinEl.value), state.eloMax);
+    eloMinEl.value = state.eloMin;
+    document.getElementById("eloMinLbl").textContent = state.eloMin;
+    applyFilters();
+  });
+  eloMaxEl.addEventListener("input", () => {
+    state.eloMax = Math.max(Number(eloMaxEl.value), state.eloMin);
+    eloMaxEl.value = state.eloMax;
+    document.getElementById("eloMaxLbl").textContent = state.eloMax;
+    applyFilters();
+  });
+
+  tcWrap.addEventListener("click", e => {
+    const btn = e.target.closest("[data-tc]");
+    if (!btn) return;
+    tcWrap.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.tc = btn.dataset.tc;
+    applyFilters();
+  });
+  document.getElementById("colorPills").addEventListener("click", e => {
+    const btn = e.target.closest("[data-color]");
+    if (!btn) return;
+    document.querySelectorAll("[data-color]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.color = btn.dataset.color;
+    applyFilters();
+  });
+  document.getElementById("ratedOnly").addEventListener("change", e => { state.ratedOnly = e.target.checked; applyFilters(); });
+
+  document.getElementById("tabNav").addEventListener("click", e => {
+    const btn = e.target.closest("[data-tab]");
+    if (!btn) return;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    state.activeTab = btn.dataset.tab;
+    document.getElementById(`tab-${state.activeTab}`).classList.add("active");
+    renderActiveTab();
+  });
+
+  document.querySelectorAll("[data-heat]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-heat]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.heatMode = btn.dataset.heat;
+    dirtyTabs.add("tilt"); renderActiveTab();
+  }));
+
+  document.getElementById("openingSearch").addEventListener("input", e => { state.openingSearch = e.target.value; renderOpeningTable(); });
+  document.querySelectorAll("[data-osort]").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.osort;
+    state.openingSort = { key: k, asc: state.openingSort.key === k ? !state.openingSort.asc : false };
+    renderOpeningTable();
+  }));
+  document.getElementById("gameSearch").addEventListener("input", e => { state.gameSearch = e.target.value; state.gamePage = 0; renderGamesTable(); });
+  document.getElementById("gameSort").addEventListener("change", e => { state.gameSort = e.target.value; state.gamePage = 0; renderGamesTable(); });
+  document.getElementById("prevPage").addEventListener("click", () => { if (state.gamePage > 0) { state.gamePage--; renderGamesTable(); } });
+  document.getElementById("nextPage").addEventListener("click", () => { state.gamePage++; renderGamesTable(); });
+  window.addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
+
+  applyFilters();
+})();
+</script>
+</body>
+</html>

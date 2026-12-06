@@ -1,0 +1,30 @@
+
+ply 2 rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  history: Nc3 90%, Nf3 7%, Bc4 2% (n=2389)
+  newest 750: d4 83%, Nc3 17% (n=143, 118 off-modal)
+  by 1000-game era, share of d4: 0k:0% 1k:0% 2k:1% 3k:0% 4k:0% 5k:0% 6k:0% 7k:1% 8k:0% 9k:1% 10k:0% 11k:0% 12k:0%
+
+ply 2 rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  history: Nc3 96%, Nf3 3%, Bc4 1% (n=584)
+  newest 750: d4 74%, Nc3 26% (n=46, 34 off-modal)
+  by 1000-game era, share of d4: 0k:6% 1k:0% 2k:0% 3k:2% 4k:0% 5k:0% 6k:0% 7k:0% 8k:0% 9k:0% 10k:0% 11k:0% 12k:0%
+
+ply 2 rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  history: Nc3 91%, exd5 5%, Nf3 3% (n=721)
+  newest 750: Nc3 45%, e5 31%, d4 22% (n=51, 28 off-modal)
+  by 1000-game era, share of Nc3: 0k:51% 1k:97% 2k:92% 3k:98% 4k:98% 5k:100% 6k:96% 7k:74% 8k:89% 9k:98% 10k:97% 11k:97% 12k:100%
+
+ply 2 rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  history: Nc3 94%, Nf3 4%, Bc4 1% (n=995)
+  newest 750: Nc3 43%, d4 37%, c3 14% (n=49, 28 off-modal)
+  by 1000-game era, share of Nc3: 0k:35% 1k:98% 2k:88% 3k:100% 4k:99% 5k:100% 6k:97% 7k:100% 8k:100% 9k:100% 10k:100% 11k:100% 12k:100%
+
+ply 2 rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  history: Nc3 95%, Nf3 3%, Bc4 1% (n=573)
+  newest 750: d4 66%, Nc3 34% (n=32, 21 off-modal)
+  by 1000-game era, share of d4: 0k:3% 1k:0% 2k:0% 3k:0% 4k:0% 5k:0% 6k:0% 7k:0% 8k:0% 9k:0% 10k:0% 11k:0% 12k:0%
+
+ply 2 rnbqkbnr/pppppp1p/6p1/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  history: Nc3 94%, Nf3 4%, Bc4 2% (n=240)
+  newest 750: d4 76%, Nc3 24% (n=17, 13 off-modal)
+  by 1000-game era, share of d4: 0k:0% 1k:0% 2k:0% 3k:0% 4k:0% 5k:0% 6k:0% 7k:0% 8k:0% 9k:0% 10k:0% 11k:0% 12k:0%

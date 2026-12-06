@@ -1,0 +1,16 @@
+# Install PyTorch (CPU or CUDA wheel for your platform) first, e.g.:
+#   pip install torch==2.11.0
+# or for CUDA 12.8:
+#   pip install --index-url https://download.pytorch.org/whl/cu128 torch==2.11.0
+chess==1.11.2
+python-chess==1.999
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+jinja2==3.1.6
+tqdm==4.70.1
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxconverter-common==1.16.0
+pytest==9.2.0
+git+https://github.com/CSSLab/maia3.git@1e13597c42d4858b7cfd7cfdae01e297263364b2

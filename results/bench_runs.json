@@ -1,0 +1,265 @@
+{
+  "overrides": {
+    "full_nc3_kl010_all": {
+      "status": "chosen",
+      "reason": "Promoted v2 champion (KL 0.10 + WDL KL 0.5): val m11 1.1976 (-0.0024 vs full_nc3_base), test 63.28%, novel +2.59pp, WDL drift 0.0155, startpos 47.98% [46.02, 50.02], style sp|c-1|=0.302, m11|c-1|=0.078.",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_kl010_all_startpos": {
+      "status": "chosen",
+      "reason": "Promoted held-out full_nc3_kl010_all 2k startpos: 47.98% [46.02, 50.02], natural 99.0% 2.Nc3 / 96.57% 1...g6.",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_kl010_all_move11": {
+      "status": "chosen",
+      "reason": "Promoted held-out full_nc3_kl010_all 1k move-11: 48.70% [46.0, 51.5].",
+      "date": "2026-12-05"
+    },
+    "style_startpos_full_nc3_kl010_all_r9": {
+      "status": "chosen",
+      "reason": "Promoted held-out full_nc3_kl010_all startpos style: |c-1|=0.302 (-0.036 tighter than full_nc3_base).",
+      "date": "2026-12-05"
+    },
+    "style_move11_full_nc3_kl010_all_r9": {
+      "status": "chosen",
+      "reason": "Promoted held-out full_nc3_kl010_all move-11 style: median 0.923, |c-1|=0.078 (IN_BAND).",
+      "date": "2026-12-05"
+    },
+    "full_nc3_kl010_m11": {
+      "status": "rejected",
+      "reason": "Automated benchmark REJECT vs full_nc3_base: startpos=47.45% [45.48, 49.4] / paired=-0.78pp / m11_paired=-0.55pp.",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_kl010_m11_startpos": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl010_m11 2k startpos: 47.45% [45.48, 49.4].",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_kl010_m11_move11": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl010_m11 1k move-11: 49.15% [46.4, 52.0].",
+      "date": "2026-12-05"
+    },
+    "style_startpos_full_nc3_kl010_m11_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl010_m11 startpos style: |c-1|=0.329.",
+      "date": "2026-12-05"
+    },
+    "style_move11_full_nc3_kl010_m11_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl010_m11 move-11 style: |c-1|=0.191.",
+      "date": "2026-12-05"
+    },
+    "full_nc3_kl025_m11": {
+      "status": "rejected",
+      "reason": "Automated benchmark REJECT vs full_nc3_base: startpos=47.88% [45.9, 49.9] / paired=-0.35pp / m11_paired=-3.6pp; style(sp|c-1|=0.331,m11|c-1|=0.221,m11_ov=0).",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_kl025_m11_startpos": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl025_m11 2k startpos: 47.88% [45.9, 49.9].",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_kl025_m11_move11": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl025_m11 1k move-11: 46.10% [43.35, 48.8].",
+      "date": "2026-12-05"
+    },
+    "style_startpos_full_nc3_kl025_m11_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl025_m11 startpos style: |c-1|=0.331.",
+      "date": "2026-12-05"
+    },
+    "style_move11_full_nc3_kl025_m11_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_kl025_m11 move-11 style: |c-1|=0.221.",
+      "date": "2026-12-05"
+    },
+    "full_nc3_distill79m_op005_m20": {
+      "status": "rejected",
+      "reason": "Automated val-only benchmark REJECT vs full_nc3_kl010_all: startpos=47.5% [45.42, 49.43] / paired=-0.48pp / m11_paired=2.85pp; style(sp|c-1|=0.347 vs champ=0.31,m11|c-1|=0.346,m11_ov=0).",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_distill79m_op005_m20_startpos": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_op005_m20 2k startpos: 47.50% [45.42, 49.43].",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_distill79m_op005_m20_val_move11": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_op005_m20 1k val move-11: 49.80% [47.0, 52.7].",
+      "date": "2026-12-05"
+    },
+    "style_val_startpos_full_nc3_distill79m_op005_m20_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_op005_m20 train+val startpos style: |c-1|=0.347.",
+      "date": "2026-12-05"
+    },
+    "style_val_move11_full_nc3_distill79m_op005_m20_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_op005_m20 val move-11 style: |c-1|=0.346.",
+      "date": "2026-12-05"
+    },
+    "full_nc3_distill79m_kl015": {
+      "status": "rejected",
+      "reason": "Automated val-only benchmark REJECT vs full_nc3_kl010_all: startpos=47.85% [45.75, 49.8] / paired=-0.13pp / m11_paired=1.75pp; style(sp|c-1|=0.288 vs champ=0.31,m11|c-1|=0.498,m11_ov=0); no_axis_improved_over_champion.",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_distill79m_kl015_startpos": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_kl015 2k startpos: 47.85% [45.75, 49.8].",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_distill79m_kl015_val_move11": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_kl015 1k val move-11: 48.70% [45.8, 51.6].",
+      "date": "2026-12-05"
+    },
+    "style_val_startpos_full_nc3_distill79m_kl015_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_kl015 train+val startpos style: |c-1|=0.288.",
+      "date": "2026-12-05"
+    },
+    "style_val_move11_full_nc3_distill79m_kl015_r9": {
+      "status": "rejected",
+      "reason": "Benchmark full_nc3_distill79m_kl015 val move-11 style: |c-1|=0.498.",
+      "date": "2026-12-05"
+    },
+    "rollout_control_val_move11": {
+      "status": "kept",
+      "reason": "Generic vs generic paired validation move-11 control (1,000 val.jsonl games, leak-free Stage 2 reference).",
+      "date": "2026-12-05"
+    },
+    "rollout_full_nc3_kl010_all_val_move11": {
+      "status": "chosen",
+      "reason": "Champion full_nc3_kl010_all 1k paired validation move-11 reference rollout (leak-free Stage 2 baseline).",
+      "date": "2026-12-05"
+    },
+    "style_val_startpos_full_nc3_kl010_all_r9": {
+      "status": "chosen",
+      "reason": "Champion full_nc3_kl010_all startpos style against train+val-only real games (median 1.310, |c-1|=0.310; zero test leakage).",
+      "date": "2026-12-05"
+    }
+  },
+  "extra_runs": [
+    {
+      "id": "full_nc3_distill79m_kl010",
+      "date": "2026-12-05",
+      "kind": "sft_policy",
+      "status": "rejected",
+      "reason": "79M->5M distillation (kl=0.10 all, wdl_kl=0.5): val m11 1.1976 / val NLL 1.0343 tied 5M anchor full_nc3_kl010_all (1.1976 / 1.0344); rejected on val without touching locked test.",
+      "source_artifact": "artifacts/runs/full_nc3_distill79m_kl010/train_info.json",
+      "config": {
+        "mode": "full",
+        "trainable_params": 5096960,
+        "best_epoch": 3,
+        "epochs": 3,
+        "kl_weight": 0.1,
+        "wdl_kl_weight": 0.5,
+        "teacher_model": "maia3-79m"
+      },
+      "val": {
+        "m11_nll": 1.1976,
+        "nll": 1.0343,
+        "headline_top1": 65.89
+      },
+      "test": {}
+    },
+    {
+      "id": "full_nc3_distill79m_kl015",
+      "date": "2026-12-05",
+      "kind": "sft_policy",
+      "status": "rejected",
+      "reason": "Automated val-only benchmark REJECT vs full_nc3_kl010_all: startpos=47.85% [45.75, 49.8] / paired=-0.13pp / m11_paired=1.75pp; style(sp|c-1|=0.288 vs champ=0.31,m11|c-1|=0.498,m11_ov=0); no_axis_improved_over_champion.",
+      "source_artifact": "artifacts/val_eval_full_nc3_distill79m_kl015.json",
+      "config": {
+        "mode": "full",
+        "trainable_params": 5096960,
+        "best_epoch": 3,
+        "epochs": 3,
+        "kl_weight": 0.15,
+        "wdl_kl_weight": 0.5,
+        "teacher_model": "maia3-79m"
+      },
+      "val": {
+        "m11_nll": 1.1974,
+        "nll": 1.0373,
+        "headline_top1": 65.84,
+        "wdl_mean_abs_diff": 0.01684
+      },
+      "test": {}
+    },
+    {
+      "id": "full_nc3_distill79m_op005_m20",
+      "date": "2026-12-05",
+      "kind": "sft_policy",
+      "status": "rejected",
+      "reason": "Automated val-only benchmark REJECT vs full_nc3_kl010_all: startpos=47.5% [45.42, 49.43] / paired=-0.48pp / m11_paired=2.85pp; style(sp|c-1|=0.347 vs champ=0.31,m11|c-1|=0.346,m11_ov=0).",
+      "source_artifact": "artifacts/val_eval_full_nc3_distill79m_op005_m20.json",
+      "config": {
+        "mode": "full",
+        "trainable_params": 5096960,
+        "best_epoch": 3,
+        "epochs": 3,
+        "kl_weight": 0.05,
+        "wdl_kl_weight": 0.5,
+        "teacher_model": "maia3-79m"
+      },
+      "val": {
+        "m11_nll": 1.1975,
+        "nll": 1.0313,
+        "headline_top1": 65.84,
+        "wdl_mean_abs_diff": 0.0167
+      },
+      "test": {}
+    },
+    {
+      "id": "full_nc3_distill79m_op005_m45",
+      "date": "2026-12-05",
+      "kind": "sft_policy",
+      "status": "rejected",
+      "reason": "79M->5M distillation (kl_open=0.05, kl_m11=0.45, wdl_kl=0.5): heavier generic 79M KL degraded val m11 NLL to 1.1999 (+0.0023 vs champion); rejected on val without touching locked test.",
+      "source_artifact": "artifacts/runs/full_nc3_distill79m_op005_m45/train_info.json",
+      "config": {
+        "mode": "full",
+        "trainable_params": 5096960,
+        "best_epoch": 3,
+        "epochs": 3,
+        "kl_weight": 0.05,
+        "kl_m11_weight": 0.45,
+        "wdl_kl_weight": 0.5,
+        "teacher_model": "maia3-79m"
+      },
+      "val": {
+        "m11_nll": 1.1999,
+        "nll": 1.0333,
+        "headline_top1": 65.85
+      },
+      "test": {}
+    },
+    {
+      "id": "full_nc3_distill79m_op005_m90",
+      "date": "2026-12-05",
+      "kind": "sft_policy",
+      "status": "rejected",
+      "reason": "79M->5M distillation (kl_open=0.05, kl_m11=0.90, wdl_kl=0.5): heavy generic 79M KL degraded val m11 NLL to 1.2070 (+0.0094 vs champion); rejected on val without touching locked test.",
+      "source_artifact": "artifacts/runs/full_nc3_distill79m_op005_m90/train_info.json",
+      "config": {
+        "mode": "full",
+        "trainable_params": 5096960,
+        "best_epoch": 3,
+        "epochs": 3,
+        "kl_weight": 0.05,
+        "kl_m11_weight": 0.9,
+        "wdl_kl_weight": 0.5,
+        "teacher_model": "maia3-79m"
+      },
+      "val": {
+        "m11_nll": 1.207,
+        "nll": 1.0391,
+        "headline_top1": 65.58
+      },
+      "test": {}
+    }
+  ]
+}

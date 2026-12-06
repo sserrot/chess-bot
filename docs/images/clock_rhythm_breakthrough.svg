@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" role="img" aria-label="Human blitz clock realism: adversarial detectability and pacing gates">
+  <title>Human blitz clock realism: adversarial detectability and pacing gates</title>
+  <rect x="0.75" y="0.75" width="858.5" height="328.5" rx="14" fill="#19120d" stroke="#3a2b20" stroke-width="1.5"/>
+  <text x="26" y="34" fill="#f4ebdc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Making the Blitz Clock Feel Human (Stateful Causal GRU v2.1)</text>
+  <text x="26" y="53" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Fixing move-1 autopilot + adding a 64-unit hidden rhythm state slashed adversarial timing detectability and matched live pacing</text>
+  <rect x="26" y="72" width="412" height="224" rx="10" fill="#140e0a" stroke="#2d2118"/>
+  <text x="40" y="95" fill="#ecd08b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Adversarial Timing Detector (ROC-AUC)</text>
+  <text x="40" y="111" fill="#87745f" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Lower = harder to tell clone from real player (0.50 = coin flip)</text>
+  <line x1="207.7" y1="122" x2="207.7" y2="278" stroke="#8eb380" stroke-dasharray="3 3" stroke-width="1.2" opacity="0.75"/>
+  <text x="207.7" y="290" text-anchor="middle" fill="#8eb380" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">0.50 ideal</text>
+  <text x="162" y="143" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">v1 Clock</text>
+  <rect x="172" y="132" width="198.7" height="15" rx="3.5" fill="#d87c74" opacity="0.88"/>
+  <text x="376.7" y="143" fill="#f4ebdc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">0.957</text>
+  <text x="162" y="172" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">v2 Stateless MLP</text>
+  <rect x="172" y="161" width="197.0" height="15" rx="3.5" fill="#d87c74" opacity="0.88"/>
+  <text x="375.0" y="172" fill="#f4ebdc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">0.952</text>
+  <text x="162" y="201" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">v2.1 GRU (Test)</text>
+  <rect x="172" y="190" width="124.0" height="15" rx="3.5" fill="#ecd08b" opacity="0.88"/>
+  <text x="302.0" y="201" fill="#f4ebdc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">0.748</text>
+  <text x="162" y="230" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">v2.1 GRU (Val)</text>
+  <rect x="172" y="219" width="65.8" height="15" rx="3.5" fill="#8eb380" opacity="0.88"/>
+  <text x="243.8" y="230" fill="#f4ebdc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">0.585</text>
+  <text x="162" y="259" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Shuffled Control</text>
+  <rect x="172" y="248" width="43.7" height="15" rx="3.5" fill="#7a8694" opacity="0.88"/>
+  <text x="221.7" y="259" fill="#f4ebdc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">0.523</text>
+  <rect x="456" y="72" width="378" height="224" rx="10" fill="#140e0a" stroke="#2d2118"/>
+  <text x="470" y="95" fill="#ecd08b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Live 3+0 Pacing &amp; Resignations</text>
+  <rect x="470" y="104" width="9" height="9" rx="2" fill="#ecd08b"/>
+  <text x="483" y="112" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">v2.1 Clone</text>
+  <rect x="552" y="104" width="9" height="9" rx="2" fill="#7a8694"/>
+  <text x="565" y="112" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Real Player</text>
+  <text x="578" y="143" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Recaptures (s)</text>
+  <rect x="588" y="129" width="53.9" height="10" rx="3" fill="#ecd08b"/>
+  <text x="647.9" y="138" fill="#ecd08b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">1.46s</text>
+  <rect x="588" y="142" width="55.4" height="10" rx="3" fill="#7a8694" opacity="0.85"/>
+  <text x="649.4" y="151" fill="#b4a28c" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">1.50s</text>
+  <text x="578" y="182" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Under 10s Clock (s)</text>
+  <rect x="588" y="168" width="28.1" height="10" rx="3" fill="#ecd08b"/>
+  <text x="622.1" y="177" fill="#ecd08b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">0.76s</text>
+  <rect x="588" y="181" width="29.5" height="10" rx="3" fill="#7a8694" opacity="0.85"/>
+  <text x="623.5" y="190" fill="#b4a28c" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">0.80s</text>
+  <text x="578" y="221" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Complex Midgame (s)</text>
+  <rect x="588" y="207" width="166.2" height="10" rx="3" fill="#ecd08b"/>
+  <text x="760.2" y="216" fill="#ecd08b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">4.50s</text>
+  <rect x="588" y="220" width="162.5" height="10" rx="3" fill="#7a8694" opacity="0.85"/>
+  <text x="756.5" y="229" fill="#b4a28c" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">4.40s</text>
+  <text x="578" y="260" text-anchor="end" fill="#b4a28c" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Resignation Rate (%)</text>
+  <rect x="588" y="246" width="146.5" height="10" rx="3" fill="#ecd08b"/>
+  <text x="740.5" y="255" fill="#ecd08b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">49.6%</text>
+  <rect x="588" y="259" width="151.2" height="10" rx="3" fill="#7a8694" opacity="0.85"/>
+  <text x="745.2" y="268" fill="#b4a28c" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">51.2%</text>
+  <text x="26" y="314" fill="#87745f" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">2,000 timed 3+0 rollout games: 0 / 158,324 illegal moves  ·  Median 76 plies (real: 71)  ·  Held-out test NLL 0.0146 (down from 0.0410)</text>
+</svg>

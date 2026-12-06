@@ -1,0 +1,67 @@
+ALL: n=13030  score  50.7%  expected  50.3%  diff  +0.4 (±0.8) | elo median 1425.0
+white: n= 6497  score  50.3%  expected  50.2%  diff  +0.1 (±1.1)
+black: n= 6533  score  51.1%  expected  50.3%  diff  +0.8 (±1.1)
+
+== Minor-piece imbalances (material within 1 pawn, state held >=6 plies) ==
+   I have bishop pair, opp doesn't: n= 2243  score  52.0%  expected  50.6%  diff  +1.4 (±1.9)
+      Opp has bishop pair, I don't: n= 2698  score  49.2%  expected  50.0%  diff  -0.8 (±1.8)
+   My bishop(s) vs their knight(s): n= 2787  score  51.5%  expected  50.5%  diff  +1.0 (±1.7)
+   My knight(s) vs their bishop(s): n= 3237  score  48.8%  expected  50.0%  diff  -1.2 (±1.6)
+  exclusive B-vs-N: n= 2654  score  51.5%  expected  50.5%  diff  +1.0 (±1.8)
+  exclusive N-vs-B: n= 3104  score  48.6%  expected  50.0%  diff  -1.4 (±1.7)
+
+== Trades: bishop takes knight / knight takes bishop, per 100 games ==
+me BxN 64.5 NxB 29.9
+op BxN 54.1 NxB 26.4
+
+== Move mix (share of moves by piece), me vs opponents ==
+   all moves me: P 24.2%  N 18.3%  B 15.0%  R 16.0%  Q 12.9%  K 13.7%
+   all moves op: P 27.9%  N 14.9%  B 15.3%  R 16.5%  Q 11.2%  K 14.1%
+ moves 11-40 me: P 21.3%  N 15.1%  B 14.7%  R 21.2%  Q 17.1%  K 10.7%
+ moves 11-40 op: P 22.7%  N 14.2%  B 14.9%  R 22.0%  Q 14.6%  K 11.6%
+me: captures 24.2% of moves, checks 7.3%, piece retreats 12.0%, down-trades/sacs per 100 games 100, h-pawn pushes by move 20 per game 0.18, promotions/100 games 13
+op: captures 23.0% of moves, checks 6.9%, piece retreats 10.4%, down-trades/sacs per 100 games 84, h-pawn pushes by move 20 per game 0.69, promotions/100 games 9
+
+== Castling ==
+me: kingside 86.1%  queenside 7.0%  never 7.0%  median castle move 7.0
+op: kingside 64.2%  queenside 16.7%  never 19.1%  median castle move 10
+                        I castle K: n=11214  score  50.8%  expected  50.3%  diff  +0.6 (±0.9)
+                        I castle Q: n=  908  score  51.8%  expected  50.5%  diff  +1.3 (±3.1)
+  I never castle (game >=20 moves): n=  476  score  47.7%  expected  50.6%  diff  -2.9 (±4.2)
+            opposite-side castling: n= 2341  score  47.9%  expected  50.0%  diff  -2.2 (±1.9)
+                same-side castling: n= 7719  score  50.2%  expected  50.2%  diff  -0.0 (±1.0)
+
+== Queens ==
+me: median first queen move = move 11; queen out by move 6 in 12.7% of games
+op: median first queen move = move 10.0; queen out by move 6 in 14.7% of games
+             queens off by move 20: n= 2780  score  53.7%  expected  50.6%  diff  +3.0 (±1.7)
+             queens off move 21-40: n= 3272  score  51.3%  expected  50.2%  diff  +1.1 (±1.6)
+   queens stay on (game>=30 moves): n= 2605  score  47.3%  expected  50.1%  diff  -2.8 (±1.8)
+
+== Material swings (held >=4 plies) ==
+I get +3 first: n=4321, I score 75.4% (win 72.3%)
+Opp gets +3 first: n=3511, opp scores 79.0% (I still win 18.6%)
+Who wins material first: me 55.2% of decisive-material games; median move I go +3: 24, opp: 26
+material diff at ply 20 (move 10): mean +0.19, ahead 25% / behind 12%
+material diff at ply 40 (move 20): mean +0.30, ahead 42% / behind 31%
+material diff at ply 60 (move 30): mean +0.46, ahead 46% / behind 39%
+
+== Endgame types reached (held >=6 plies) ==
+                      rook endgame: n= 1527  score  51.4%  expected  50.4%  diff  +1.0 (±2.4)
+               minor-piece endgame: n=  923  score  52.7%  expected  50.6%  diff  +2.1 (±3.0)
+                      pawn endgame: n=  530  score  49.7%  expected  50.6%  diff  -0.9 (±4.0)
+           opposite-colour bishops: n=  503  score  55.2%  expected  50.4%  diff  +4.8 (±4.1)
+
+== Game length ==
+                        moves 0-20: n= 2050  score  55.6%  expected  50.5%  diff  +5.2 (±2.0)
+                       moves 21-30: n= 3068  score  48.8%  expected  50.2%  diff  -1.3 (±1.7)
+                       moves 31-40: n= 2802  score  48.6%  expected  50.1%  diff  -1.5 (±1.7)
+                       moves 41-60: n= 3935  score  49.9%  expected  50.4%  diff  -0.5 (±1.5)
+                      moves 61-999: n= 1175  score  54.6%  expected  50.2%  diff  +4.4 (±2.7)
+
+== Opponent strength ==
+           opp elo diff -999..-100: n=  182  score  84.6%  expected  66.9%  diff +17.7 (±6.8)
+            opp elo diff -100..-25: n= 3305  score  81.0%  expected  56.5%  diff +24.5 (±1.6)
+              opp elo diff -25..25: n= 6558  score  48.8%  expected  49.9%  diff  -1.2 (±1.1)
+              opp elo diff 25..100: n= 2842  score  19.3%  expected  43.5%  diff -24.2 (±1.7)
+             opp elo diff 100..999: n=  138  score  17.8%  expected  33.2%  diff -15.5 (±7.8)

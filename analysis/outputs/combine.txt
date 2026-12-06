@@ -1,0 +1,73 @@
+
+== Overall ==
+                 slice      n generic  person   gain   nll_g   nll_p   conf_p
+                   all  28535    57.5    61.5   +4.0   1.296   1.195     63.6
+
+== By move number ==
+                 slice      n generic  person   gain   nll_g   nll_p   conf_p
+             moves 1-5   3740    64.5    79.1  +14.6   1.273   0.918     86.5
+            moves 6-10   3700    53.4    63.1   +9.7   1.395   1.174     64.3
+           moves 11-15   3641    53.5    55.5   +2.0   1.414   1.338     57.6
+           moves 16-20   3461    54.9    55.8   +0.9   1.338   1.300     57.1
+           moves 21-30   5694    56.7    57.4   +0.7   1.304   1.278     58.9
+           moves 31-40   3860    58.3    59.2   +0.9   1.224   1.200     60.0
+          moves 41-999   4439    60.7    61.7   +1.0   1.158   1.138     62.8
+
+== By clock remaining ==
+                 slice      n generic  person   gain   nll_g   nll_p   conf_p
+                 >120s  15280    56.8    63.5   +6.7   1.351   1.183     66.3
+               60-120s   7328    57.1    57.9   +0.8   1.268   1.245     59.3
+                30-60s   3064    60.3    61.0   +0.6   1.156   1.131     61.3
+                15-30s   1343    60.1    61.7   +1.6   1.155   1.125     62.0
+                 5-15s   1045    59.7    59.7   +0.0   1.214   1.202     62.9
+                   <5s    475    55.2    58.3   +3.2   1.451   1.412     64.8
+
+== By think time ==
+                 slice      n generic  person   gain   nll_g   nll_p   conf_p
+  <=0.2s (premove-ish)   2070    68.5    88.7  +20.2   1.109   0.484     88.5
+                0.2-1s   5456    68.3    76.2   +8.0   1.028   0.844     74.3
+                  1-3s  10730    62.6    63.9   +1.4   1.124   1.098     63.6
+                  3-8s   7975    47.5    48.8   +1.3   1.553   1.524     54.2
+                   >8s   2304    33.5    34.6   +1.2   2.016   1.982     48.7
+
+== By position type ==
+                 slice      n generic  person   gain   nll_g   nll_p   conf_p
+               capture   6608    80.0    82.6   +2.6   0.586   0.523     76.1
+             recapture   3275    86.6    86.7   +0.2   0.371   0.367     82.0
+              in check   1806    77.1    77.2   +0.2   0.566   0.556     77.8
+ quiet (no capt/check)  20546    49.3    54.0   +4.7   1.567   1.447     58.9
+      <=10 legal moves   2442    75.4    75.8   +0.4   0.611   0.601     76.3
+           11-30 legal  10109    58.7    64.3   +5.6   1.269   1.136     66.0
+             >30 legal  15984    54.0    57.5   +3.5   1.418   1.324     60.1
+
+== By colour ==
+                 slice      n generic  person   gain   nll_g   nll_p   conf_p
+                 white  13795    55.7    57.8   +2.0   1.343   1.345     62.4
+                 black  14740    59.2    64.9   +5.8   1.253   1.055     64.7
+
+== In own-games book (n>=5) vs out ==
+                 slice      n generic  person   gain   nll_g   nll_p   conf_p
+               in book   3380    64.7    85.8  +21.1   1.241   0.708     88.4
+           out of book  25155    56.5    58.2   +1.7   1.304   1.261     60.3
+
+Book top-1 where in book: 84.3%  (coverage 11.8%)
+Hybrid (book if n>=1, else personal model): top-1 61.16%   [coverage 14.9%]
+Hybrid (book if n>=3, else personal model): top-1 61.33%   [coverage 12.7%]
+Hybrid (book if n>=5, else personal model): top-1 61.30%   [coverage 11.8%]
+Hybrid (book if n>=10, else personal model): top-1 61.53%   [coverage 10.6%]
+Hybrid (book if n>=20, else personal model): top-1 61.51%   [coverage 9.6%]
+Personal & generic agree on top move: 86.9% of rows same correctness; either-correct oracle 66.1%
+
+== Elo sweep (self Elo offset vs Chess.com rating; oppo fixed +200) ==
+base -200: 56.28%/1.3324 +0: 57.53%/1.2989 +200: 57.50%/1.2963 +400: 56.79%/1.3288 +600: 55.36%/1.3856
+pers -200: 60.17%/1.2259 +0: 61.27%/1.1967 +200: 61.47%/1.1953 +400: 60.71%/1.2228 +600: 59.47%/1.2750
+
+== Personal model calibration (confidence in top move -> actual hit rate) ==
+  conf 0.0-0.3: n=  2458 share=  8.6% mean conf=24.6% hit=24.0%
+  conf 0.3-0.5: n=  7330 share= 25.7% mean conf=40.1% hit=39.9%
+  conf 0.5-0.7: n=  6780 share= 23.8% mean conf=59.3% hit=56.7%
+  conf 0.7-0.9: n=  5660 share= 19.8% mean conf=80.1% hit=77.4%
+  conf 0.9-1.0: n=  6307 share= 22.1% mean conf=95.8% hit=92.0%
+
+Per-game personal top-1: median 62.1%, p10 48.4%, p90 75.0% over 750 games
+Gain personal-generic: 3.97 pts, 95% CI [3.56, 4.39] (bootstrap over games)

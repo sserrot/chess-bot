@@ -1,0 +1,37 @@
+train rows 451,652; distinct positions 377,650
+
+== Self-consistency on train positions seen >=20x (leave-one-out) ==
+  moves     rows  %repeat self-top1 self-nll
+    1-5   61,282    79.7%     93.4%    0.255
+   6-10   60,666     9.1%     80.4%    0.643
+
+val rows 28,535
+
+== Book (all train games) on held-out moves: coverage / top-1 where covered ==
+  moves   rows | n>=1   cov   acc | n>=5   cov   acc | n>=20  cov   acc | n>=50  cov   acc
+    1-5   3740 |      82.4%  82.1% |      74.8%  84.5% |      66.5%  86.9% |      59.8%  86.2%
+   6-10   3700 |      29.1%  74.0% |      15.6%  83.6% |       7.1%  88.5% |       2.7%  95.0%
+  11-15   3641 |       2.1%  61.0% |       0.2%  83.3% |       0.0%   nan% |       0.0%   nan%
+  16-20   3461 |       0.0%   nan% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+  21-30   5694 |       0.0%   nan% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+  31-40   3860 |       0.0%   nan% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+    41+   4439 |       0.2%  55.6% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+    ALL  28535 |      14.9%  79.6% |      11.8%  84.3% |       9.6%  87.0% |       8.2%  86.6%
+
+== Book (recent train games) on held-out moves: coverage / top-1 where covered ==
+  moves   rows | n>=1   cov   acc | n>=5   cov   acc | n>=20  cov   acc | n>=50  cov   acc
+    1-5   3740 |      75.9%  84.7% |      67.4%  87.0% |      57.1%  86.1% |      47.3%  84.8%
+   6-10   3700 |      21.8%  76.8% |       8.6%  85.2% |       1.9%  95.7% |       0.4% 100.0%
+  11-15   3641 |       0.6%  61.9% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+  16-20   3461 |       0.0%   nan% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+  21-30   5694 |       0.0%   nan% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+  31-40   3860 |       0.0%   nan% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+    41+   4439 |       0.1%  66.7% |       0.0%   nan% |       0.0%   nan% |       0.0%   nan%
+    ALL  28535 |      12.9%  82.9% |       9.9%  86.8% |       7.7%  86.4% |       6.3%  84.9%
+
+Last full move still in book (n>=5), per held-out game: median 4.0, p25 2, p75 6, max 12
+
+As White, move 1: e2e4 99.7%, e2e3 0.1%, b2b3 0.1%, d2d4 0.1% (n=6124)
+As Black vs 1.e4: g7g6 96.1%, d7d5 2.5%, e7e5 0.8%, e7e6 0.3% (n=3685)
+As Black vs 1.d4: g7g6 97.0%, d7d5 1.6%, b8c6 0.7%, g8f6 0.3% (n=1574)
+  last 3000 games, White move 1: e2e4 99.9%, b1c3 0.1%, b2b3 0.1% (n=1498)

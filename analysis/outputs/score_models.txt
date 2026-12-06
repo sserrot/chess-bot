@@ -1,0 +1,11 @@
+encoded 28535 rows in 8s
+base self_off=-200: top1=56.28% nll=1.3324 meanPmax=53.08% (89s)
+base self_off=+0: top1=57.53% nll=1.2989 meanPmax=55.21% (84s)
+base self_off=+200: top1=57.50% nll=1.2963 meanPmax=57.14% (90s)
+base self_off=+400: top1=56.79% nll=1.3288 meanPmax=58.68% (70s)
+base self_off=+600: top1=55.36% nll=1.3856 meanPmax=59.83% (70s)
+pers self_off=-200: top1=60.17% nll=1.2259 meanPmax=59.04% (62s)
+pers self_off=+0: top1=61.27% nll=1.1967 meanPmax=61.63% (67s)
+pers self_off=+200: top1=61.47% nll=1.1953 meanPmax=63.60% (60s)
+pers self_off=+400: top1=60.71% nll=1.2228 meanPmax=64.78% (58s)
+pers self_off=+600: top1=59.47% nll=1.2750 meanPmax=65.24% (59s)
