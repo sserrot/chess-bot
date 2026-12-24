@@ -83,12 +83,23 @@ def test_build_sanitized_profile_includes_elo_history_and_strips_player(tmp_path
 
 def test_training_provenance_comes_from_run_config(tmp_path: Path):
     path = tmp_path / "run_config.json"
-    path.write_text(json.dumps({"kl_weight": 0.1, "wdl_kl_weight": 0.5, "white_move2": "Nc3"}), encoding="utf-8")
-    assert export_mod.load_training_provenance(path) == {"klWeight": 0.1, "wdlKlWeight": 0.5, "whiteMove2": "Nc3"}
+    path.write_text(json.dumps({"kl_weight": 0.1, "wdl_kl_weight": 0.5, "white_move2": "Nc3", "trained_games": 42}), encoding="utf-8")
+    assert export_mod.load_training_provenance(path) == {
+        "klWeight": 0.1,
+        "wdlKlWeight": 0.5,
+        "whiteMove2": "Nc3",
+        "trainedGames": 42,
+    }
 
     # Training writes null for disabled KL terms and for no White move-2 filter.
+    # Runs from before trained_games was recorded have no count, never someone else's.
     path.write_text(json.dumps({"kl_weight": None, "wdl_kl_weight": None, "white_move2": None}), encoding="utf-8")
-    assert export_mod.load_training_provenance(path) == {"klWeight": 0.0, "wdlKlWeight": 0.0, "whiteMove2": None}
+    assert export_mod.load_training_provenance(path) == {
+        "klWeight": 0.0,
+        "wdlKlWeight": 0.0,
+        "whiteMove2": None,
+        "trainedGames": None,
+    }
 
 
 def test_training_provenance_rejects_missing_config_or_fields(tmp_path: Path):

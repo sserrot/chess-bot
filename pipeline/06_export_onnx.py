@@ -30,7 +30,7 @@ from pipeline.features import FEATURE_NAMES, build_think_features, policy_signal
 CF_PAGES_LIMIT_BYTES = 25 * 1024 * 1024  # 25 MiB
 
 
-def load_training_provenance(run_config_path: Path) -> dict[str, float | str | None]:
+def load_training_provenance(run_config_path: Path) -> dict[str, float | int | str | None]:
     """Read the manifest's training fields from the run_config.json written by 03_finetune_maia3.py."""
     if not run_config_path.is_file():
         raise FileNotFoundError(
@@ -46,6 +46,8 @@ def load_training_provenance(run_config_path: Path) -> dict[str, float | str | N
         "klWeight": float(cfg["kl_weight"] or 0.0),
         "wdlKlWeight": float(cfg["wdl_kl_weight"] or 0.0),
         "whiteMove2": cfg["white_move2"],
+        # Runs trained before this field was recorded have no count.
+        "trainedGames": cfg.get("trained_games"),
     }
 
 
@@ -825,21 +827,23 @@ def main() -> None:
     parser.add_argument("--opset", type=int, default=18)
     parser.add_argument("--test-int8", action="store_true", help="Benchmark dynamic INT8 quantization on test set")
     parser.add_argument("--force-fp32", action="store_true", help="Always ship FP32 even if INT8 passes gates")
-    parser.add_argument("--model-version", type=str, default="v2.1-kl010-gruclock", help="Semantic model release tag embedded in manifest.json")
-    parser.add_argument("--arm", type=str, default="release_kl010_all", help="Training arm identifier embedded in manifest.json")
+    parser.add_argument("--model-version", type=str, default=None, help="Release tag shown in the app footer and manifest.json (default: --arm)")
+    parser.add_argument("--arm", type=str, required=True, help="Training arm identifier embedded in manifest.json")
     parser.add_argument(
         "--run-config",
         type=Path,
         default=None,
         help="run_config.json of the exported checkpoint's training run (default: run_<arm>/run_config.json beside --checkpoint)",
     )
-    parser.add_argument("--trained-games", type=int, default=13047)
+    parser.add_argument("--trained-games", type=int, default=None, help="Override the game count from run_config.json (needed for runs that did not record it)")
     args = parser.parse_args()
 
     # Read before out_dir is cleaned, so a missing config cannot destroy the existing bundle.
     training_provenance = load_training_provenance(
         args.run_config or args.checkpoint.parent / f"run_{args.arm}" / "run_config.json"
     )
+    if args.trained_games is not None:
+        training_provenance["trainedGames"] = args.trained_games
 
     eng = Maia3ExportEngine(
         model_alias="maia3-5m",
@@ -914,7 +918,7 @@ def main() -> None:
     manifest = {
         "version": 2,
         "precision": precision,
-        "modelVersion": args.model_version,
+        "modelVersion": args.model_version or args.arm,
         "arm": args.arm,
         "gitCommit": git_commit[:12] if git_commit else None,
         "exportedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -925,7 +929,6 @@ def main() -> None:
             "topP": float(sanitized_profile["default_top_p"]),
             "timingArch": timing_arch,
             "timingFeatures": int(len(tctrl.mean)) if tctrl.mean is not None else 0,
-            "trainedGames": int(args.trained_games),
         },
         "model": {"file": onnx_name, "bytes": len(onnx_bytes), "sha256": onnx_sha},
         "thinkTime": {"file": think_name, "bytes": len(think_bytes), "sha256": think_sha},

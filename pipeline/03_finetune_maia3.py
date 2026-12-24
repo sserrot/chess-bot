@@ -1304,6 +1304,34 @@ def _white_move2_keep_mask(rows: list[dict], white_move2: str) -> np.ndarray:
     return keep
 
 
+def count_trained_games(
+    train_jsonl: Path,
+    *,
+    max_train_games: int | None = None,
+    val_jsonl: Path | None = None,
+    test_jsonl: Path | None = None,
+    white_move2: str = "off",
+) -> int | None:
+    """Count distinct games with at least one training row, or None if a split's metadata is unavailable.
+
+    Pass val_jsonl and test_jsonl for --combine-all-splits runs; white_move2 filters test as in training.
+    """
+    paths = [p for p in (train_jsonl, val_jsonl, test_jsonl) if p is not None]
+    if not all(p.exists() for p in paths):
+        return None
+    games: set[int] = set()
+    for path in paths:
+        target = (white_move2 or "").strip().rstrip("+#")
+        if path == test_jsonl and target and target.lower() != "off":
+            rows = load_jsonl(path)
+            keep = _white_move2_keep_mask(rows, target)
+            games.update(int(r["game_idx"]) for r, k in zip(rows, keep) if k)
+        else:
+            with path.open("r", encoding="utf-8") as f:
+                games.update(int(json.loads(line)["game_idx"]) for line in f)
+    return len(games) if max_train_games is None else min(max_train_games, len(games))
+
+
 def combine_splits_dataset(
     train_ds: PackedMaia3Dataset,
     val_ds: PackedMaia3Dataset,
@@ -1547,6 +1575,9 @@ def main() -> None:
             half_life_days=args.train_half_life_days,
         )
         print(f"Combined train+val+test into {len(train_ds):,} rows", flush=True)
+        trained_games = count_trained_games(
+            train_meta_jsonl, val_jsonl=val_meta_jsonl, test_jsonl=args.test_jsonl, white_move2=args.white_move2
+        )
         skip_val = True
         skip_test = True
     else:
@@ -1556,6 +1587,7 @@ def main() -> None:
             max_train_games=args.max_train_games,
             half_life_days=args.train_half_life_days,
         )
+        trained_games = count_trained_games(train_meta_jsonl, max_train_games=args.max_train_games)
         skip_val = False
         skip_test = args.skip_test_eval
 
@@ -1711,6 +1743,7 @@ def main() -> None:
             "teacher_cache": relativize_path_str(args.teacher_cache) if args.teacher_cache else None,
             "select_metric": args.select_metric,
             "combine_all_splits": bool(args.combine_all_splits),
+            "trained_games": trained_games,
         },
     )
     (out_dir / "run_config.json").write_text(json.dumps(run_cfg, indent=2) + "\n", encoding="utf-8")

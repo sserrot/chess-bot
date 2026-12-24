@@ -68,12 +68,12 @@ export interface ManifestTrainingConfig {
   policyModel: string;
   klWeight?: number;
   wdlKlWeight?: number;
-  whiteMove2?: string;
+  whiteMove2?: string | null;
   temperature?: number;
   topP?: number;
   timingArch?: string;
   timingFeatures?: number;
-  trainedGames?: number;
+  trainedGames?: number | null;
 }
 
 export interface ModelManifest {

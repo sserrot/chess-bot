@@ -318,3 +318,27 @@ def test_sparse_teacher_kl_matches_dense_kl_exact():
     )
 
 
+def test_count_trained_games(tmp_path: Path):
+    def write(name: str, rows: list[dict]) -> Path:
+        p = tmp_path / name
+        p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        return p
+
+    train = write("train.jsonl", [{"game_idx": g} for g in (0, 0, 1, 2)])
+    val = write("val.jsonl", [{"game_idx": 3}])
+    # Game 4 has only an off-repertoire 2.d4 row, so the Nc3 filter removes it entirely.
+    fen = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    test = write(
+        "test.jsonl",
+        [
+            {"game_idx": 4, "color": "white", "ply": 2, "fen": fen, "move_uci": "d2d4"},
+            {"game_idx": 5, "color": "white", "ply": 2, "fen": fen, "move_uci": "b1c3"},
+        ],
+    )
+
+    assert ft.count_trained_games(train) == 3
+    assert ft.count_trained_games(train, max_train_games=2) == 2
+    assert ft.count_trained_games(train, max_train_games=10) == 3
+    assert ft.count_trained_games(train, val_jsonl=val, test_jsonl=test) == 6
+    assert ft.count_trained_games(train, val_jsonl=val, test_jsonl=test, white_move2="Nc3") == 5
+    assert ft.count_trained_games(train, val_jsonl=tmp_path / "missing.jsonl") is None
