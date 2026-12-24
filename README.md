@@ -124,30 +124,31 @@ npm ci --prefix frontend
 export CHESS_PLAYER="your_chesscom_username"
 
 # 1) Download blitz games & build chronological train / val / test splits
-PYTHONPATH=. python pipeline/01_export_chesscom.py --player "$CHESS_PLAYER"
+PYTHONPATH=. python pipeline/01_export_chesscom.py --username "$CHESS_PLAYER"
 PYTHONPATH=. python pipeline/02_prepare_dataset.py --player "$CHESS_PLAYER"
 
 # 2) Cache tensors & fine-tune Maia3-5M (KL + WDL regularized, ~90s/epoch on RTX 3080)
-PYTHONPATH=. python pipeline/03_finetune_maia3.py --mode encode --out-dir data/encoded_cache
-PYTHONPATH=. python pipeline/03_finetune_maia3.py --mode full --no-head-init \
+PYTHONPATH=. python pipeline/03_finetune_maia3.py --mode encode --cache-dir data/encoded_cache
+PYTHONPATH=. python pipeline/03_finetune_maia3.py --mode full --no-head-init --arm-name full_kl010_all \
   --cache-dir data/encoded_cache --epochs 3 --select-metric m11_nll \
-  --kl-weight 0.10 --wdl-kl-weight 0.5 \
-  --out-dir artifacts/runs/full_kl010_all --output artifacts/maia3_full_kl010_all_best.pt
+  --kl-weight 0.10 --wdl-kl-weight 0.5  # saves artifacts/maia3_full_kl010_all_best.pt
 
 # 3) Score on held-out test, fit sampling temperature T on val, and train final release
 PYTHONPATH=. python pipeline/eval_suite.py --arm full_kl010_all --checkpoint artifacts/maia3_full_kl010_all_best.pt
 PYTHONPATH=. python pipeline/eval_rollouts.py --mode temp_fit \
   --checkpoint artifacts/maia3_full_kl010_all_best.pt --out-json artifacts/temp_fit_val.json
-PYTHONPATH=. python pipeline/03_finetune_maia3.py --mode full --no-head-init \
-  --combine-all-splits --epochs 3 --kl-weight 0.10 --wdl-kl-weight 0.5 \
-  --out-dir artifacts/runs/release --output artifacts/maia3_5m_personal.pt
+PYTHONPATH=. python pipeline/03_finetune_maia3.py --mode full --no-head-init --arm-name release \
+  --combine-all-splits --epochs 3 --kl-weight 0.10 --wdl-kl-weight 0.5
+cp artifacts/maia3_release_best.pt artifacts/maia3_5m_personal.pt
 
 # 4) Train stateful GRU think-time clock, calibrate profile & export ONNX bundle
 PYTHONPATH=. python analytics/01_extract_features.py --player "$CHESS_PLAYER"
-PYTHONPATH=. python pipeline/04_train_think_time.py --reextract --checkpoint artifacts/maia3_5m_personal.pt
+PYTHONPATH=. python pipeline/04_train_think_time.py --reextract --checkpoint artifacts/maia3_5m_personal.pt \
+  --arch gru --epochs 30 --batch-size 64 --lr 0.0015 --history-dropout 0.25
 PYTHONPATH=. python pipeline/05_calibrate_profile.py --player "$CHESS_PLAYER" \
   --checkpoint artifacts/maia3_5m_personal.pt --base-temperature 1.03 --default-top-p 0.95
-PYTHONPATH=. python pipeline/06_export_onnx.py --test-int8 --checkpoint artifacts/maia3_5m_personal.pt
+PYTHONPATH=. python pipeline/06_export_onnx.py --test-int8 --checkpoint artifacts/maia3_5m_personal.pt \
+  --arm release  # training settings come from artifacts/run_release/run_config.json
 
 # 5) Copy content-hashed assets into frontend/public/models/ (checks SHA-256 & <25 MiB cap)
 node frontend/scripts/fetch-models.mjs

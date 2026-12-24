@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 
 export_mod = importlib.import_module("pipeline.06_export_onnx")
@@ -78,3 +79,22 @@ def test_build_sanitized_profile_includes_elo_history_and_strips_player(tmp_path
     assert sanitized["resignation"]["min_opponent_clock_ms"] == 15000
     assert sanitized["resignation"]["sample_count"] == 2
     assert sanitized["elo_history"] == [{"ym": "2022-04", "elo": 1420, "games": 16}]
+
+
+def test_training_provenance_comes_from_run_config(tmp_path: Path):
+    path = tmp_path / "run_config.json"
+    path.write_text(json.dumps({"kl_weight": 0.1, "wdl_kl_weight": 0.5, "white_move2": "Nc3"}), encoding="utf-8")
+    assert export_mod.load_training_provenance(path) == {"klWeight": 0.1, "wdlKlWeight": 0.5, "whiteMove2": "Nc3"}
+
+    # Training writes null for disabled KL terms and for no White move-2 filter.
+    path.write_text(json.dumps({"kl_weight": None, "wdl_kl_weight": None, "white_move2": None}), encoding="utf-8")
+    assert export_mod.load_training_provenance(path) == {"klWeight": 0.0, "wdlKlWeight": 0.0, "whiteMove2": None}
+
+
+def test_training_provenance_rejects_missing_config_or_fields(tmp_path: Path):
+    path = tmp_path / "run_config.json"
+    with pytest.raises(FileNotFoundError, match="--run-config"):
+        export_mod.load_training_provenance(path)
+    path.write_text(json.dumps({"kl_weight": 0.1, "white_move2": "Nc3"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="wdl_kl_weight"):
+        export_mod.load_training_provenance(path)

@@ -30,6 +30,25 @@ from pipeline.features import FEATURE_NAMES, build_think_features, policy_signal
 CF_PAGES_LIMIT_BYTES = 25 * 1024 * 1024  # 25 MiB
 
 
+def load_training_provenance(run_config_path: Path) -> dict[str, float | str | None]:
+    """Read the manifest's training fields from the run_config.json written by 03_finetune_maia3.py."""
+    if not run_config_path.is_file():
+        raise FileNotFoundError(
+            f"Training config not found: {run_config_path}. "
+            "Pass --run-config <training out-dir>/run_config.json for the checkpoint being exported."
+        )
+    cfg = json.loads(run_config_path.read_text(encoding="utf-8"))
+    missing = [k for k in ("kl_weight", "wdl_kl_weight", "white_move2") if k not in cfg]
+    if missing:
+        raise ValueError(f"{run_config_path} is missing {', '.join(missing)}")
+    # Training records a disabled KL term as null.
+    return {
+        "klWeight": float(cfg["kl_weight"] or 0.0),
+        "wdlKlWeight": float(cfg["wdl_kl_weight"] or 0.0),
+        "whiteMove2": cfg["white_move2"],
+    }
+
+
 class ExportRMSNorm(nn.Module):
     """ONNX-friendly RMSNorm matching torch.nn.RMSNorm(eps=None)."""
 
@@ -808,11 +827,19 @@ def main() -> None:
     parser.add_argument("--force-fp32", action="store_true", help="Always ship FP32 even if INT8 passes gates")
     parser.add_argument("--model-version", type=str, default="v2.1-kl010-gruclock", help="Semantic model release tag embedded in manifest.json")
     parser.add_argument("--arm", type=str, default="release_kl010_all", help="Training arm identifier embedded in manifest.json")
-    parser.add_argument("--kl-weight", type=float, default=0.10)
-    parser.add_argument("--wdl-kl-weight", type=float, default=0.10)
-    parser.add_argument("--white-move2", type=str, default="Nc3")
+    parser.add_argument(
+        "--run-config",
+        type=Path,
+        default=None,
+        help="run_config.json of the exported checkpoint's training run (default: run_<arm>/run_config.json beside --checkpoint)",
+    )
     parser.add_argument("--trained-games", type=int, default=13047)
     args = parser.parse_args()
+
+    # Read before out_dir is cleaned, so a missing config cannot destroy the existing bundle.
+    training_provenance = load_training_provenance(
+        args.run_config or args.checkpoint.parent / f"run_{args.arm}" / "run_config.json"
+    )
 
     eng = Maia3ExportEngine(
         model_alias="maia3-5m",
@@ -893,9 +920,7 @@ def main() -> None:
         "exportedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "trainingConfig": {
             "policyModel": eng.model_alias,
-            "klWeight": float(args.kl_weight),
-            "wdlKlWeight": float(args.wdl_kl_weight),
-            "whiteMove2": args.white_move2,
+            **training_provenance,
             "temperature": float(sanitized_profile["default_temperature"]),
             "topP": float(sanitized_profile["default_top_p"]),
             "timingArch": timing_arch,
